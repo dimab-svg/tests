@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Внутренняя погода — Пространство спокойствия</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-from: #1e293b;
+            --bg-via: #334155;
+            --bg-to: #475569;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            color: #f8fafc;
+            background: linear-gradient(135deg, var(--bg-from), var(--bg-via), var(--bg-to));
+            background-size: 200% 200%;
+            transition: background 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+        }
+
+        h1, h2, .serif-text {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Слои градиентов для плавной смены фона */
+        #bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            transition: all 2s ease;
+            background: linear-gradient(160deg, #1a2436 0%, #2c3e50 50%, #3d566e 100%);
+        }
+
+        #weather-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.38);
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.2);
+        }
+
+        .option-btn:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(16px) scale(0.98);
+        }
+
+        .fade-enter-active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .fade-exit {
+            opacity: 0;
+            transform: translateY(-12px) scale(0.98);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        /* Анимация дыхания */
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.45; }
+            40% { transform: scale(1.45); opacity: 0.85; }
+            60% { transform: scale(1.45); opacity: 0.85; }
+        }
+
+        .breathe-circle {
+            animation: breathe 10s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen p-4 md:p-8 select-none">
+
+    <!-- Фоновый слой и Canvas для погоды/частиц -->
+    <div id="bg-layer"></div>
+    <canvas id="weather-canvas"></canvas>
+
+    <!-- Верхняя панель -->
+    <header class="w-full max-w-3xl mx-auto flex justify-between items-center z-10 py-2">
+        <div class="flex items-center gap-2.5 opacity-80">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-200 animate-pulse"></span>
+            <span class="text-sm tracking-widest uppercase font-medium">Тихая гавань</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Индикатор шагов -->
+            <div id="progress-dots" class="flex gap-1.5 mr-2"></div>
+
+            <!-- Кнопка звука -->
+            <button id="sound-toggle" class="glass-card px-3.5 py-2 rounded-full text-xs flex items-center gap-2 hover:bg-white/15 transition" title="Атмосферный звук">
+                <span id="sound-icon">🔇</span>
+                <span id="sound-label" class="hidden sm:inline opacity-80">Звук выкл</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Основной контейнер контента -->
+    <main class="flex-grow flex items-center justify-center z-10 my-6">
+        <div id="app-container" class="w-full max-w-xl glass-card rounded-3xl p-6 sm:p-10 transition-all duration-500">
+            <!-- Сюда рендерится текущий шаг через JS -->
+        </div>
+    </main>
+
+    <!-- Нижний колонтитул -->
+    <footer class="text-center text-xs text-white/40 z-10 py-2">
+        Бережный интерактивный навигатор состояния • Вы в безопасности
+    </footer>
+
+    <script>
+        /* ==========================================================================
+           1. ДЕРЕВО СЦЕНАРИЕВ И ПСИХОЛОГИЧЕСКАЯ БАЗА (JS DATA TREE)
+           ========================================================================== */
+        const scenarioTree = {
+            weather: {
+                question: "Прислушайтесь к себе на секунду. Какая «погода» сейчас внутри вас?",
+                subtitle: "Нет правильных или неправильных состояний. Просто отметьте то, что откликается.",
+                options: [
+                    {
+                        id: "stormy",
+                        icon: "⛈️",
+                        title: "Серые тучи и шторм",
+                        desc: "Тревожно, много напряжения, мыслей слишком много",
+                        theme: {
+                            bg: "linear-gradient(160deg, #0f172a 0%, #1e293b 50%, #334155 100%)",
+                            particleMode: "rain",
+                            chord: [220, 261.63, 329.63] // A minor
+                        },
+                        empathy: "Шторм выматывает. Вы не обязаны бороться с ветром прямо сейчас — давайте сначала найдем надежное укрытие."
+                    },
+                    {
+                        id: "overcast",
+                        icon: "🌧️",
+                        title: "Пасмурно и зябко",
+                        desc: "Усталость, спад энергии, хочется спрятаться от всего",
+                        theme: {
+                            bg: "linear-gradient(160deg, #1e293b 0%, #334155 50%, #475569 100%)",
+                            particleMode: "mist",
+                            chord: [261.63, 329.63, 392.00] // C major soft
+                        },
+                        empathy: "Пасмурные дни нужны природе, чтобы напитать землю. Позвольте себе замедлиться и согреться."
+                    },
+                    {
+                        id: "cloudy",
+                        icon: "⛅",
+                        title: "Переменная облачность",
+                        desc: "В целом нормально, но не хватает ясности и опоры",
+                        theme: {
+                            bg: "linear-gradient(160deg, #1e3a5f 0%, #3b5978 50%, #6b7b8c 100%)",
+                            particleMode: "float",
+                            chord: [293.66, 369.99, 440.00] // D major
+                        },
+                        empathy: "Когда облака плывут по небу, за ними всегда остается солнце. Давайте мягко сфокусируемся на том, что дает вам устойчивость."
+                    },
+                    {
+                        id: "sunny",
+                        icon: "☀️",
+                        title: "Безоблачно и тихо",
+                        desc: "Спокойно, есть силы и желание сохранить этот свет",
+                        theme: {
+                            bg: "linear-gradient(160deg, #134e5e 0%, #2b7a78 50%, #d4a373 100%)",
+                            particleMode: "sunlight",
+                            chord: [329.63, 415.30, 493.88] // E major
+                        },
+                        empathy: "Прекрасное состояние. Давайте заякорим это ощущение и направим его в теплый прилив вдохновения."
+                    }
+                ]
+            },
+
+            // Шаг 2: Где комфортнее находиться (адаптируется под выбранную погоду)
+            places: {
+                stormy: {
+                    question: "Где бы ваше тело почувствовало себя в абсолютной безопасности прямо сейчас?",
+                    options: [
+                        { id: "attic", icon: "🕯️", title: "Маленькая мансарда с приглушенным светом", desc: "Теплый желтый свет, дождь стучит по крыше, но внутри сухо и тихо", placeText: "в уютной тихой комнате с мягким янтарным светом" },
+                        { id: "cabin", icon: "🔥", title: "Домик в лесу у живого камина", desc: "Потрескивают дрова, толстые стены надежно защищают от всего мира", placeText: "у живого огня, где треск поленьев забирает всё лишнее напряжение" },
+                        { id: "train", icon: "🚆", title: "Ночное купе поезда под стук колес", desc: "Можно просто лежать, смотреть в окно и никуда не спешить самому", placeText: "в мерном укачивающем движении ночного поезда, где не нужно ничего решать" }
+                    ]
+                },
+                overcast: {
+                    question: "Какое пространство сейчас согрело бы вас лучше всего?",
+                    options: [
+                        { id: "window", icon: "🛋️", title: "Глубокое кресло у панорамного окна", desc: "Мягкие подушки, тишина и вид на сонный сад", placeText: "в глубоком мягком кресле у окна, наблюдая за миром со стороны" },
+                        { id: "bakery", icon: "🥐", title: "Маленькая теплая пекарня на углу", desc: "Пахнет корицей, ванилью и свежесваренным кофе", placeText: "в теплом месте, наполненном ароматами свежей выпечки и корицы" },
+                        { id: "greenhouse", icon: "🌿", title: "Зимний сад с тропическими растениями", desc: "Влажный теплый воздух, много зелени и стеклянный купол", placeText: "среди живой зелени и теплого воздуха оранжереи" }
+                    ]
+                },
+                cloudy: {
+                    question: "В какой атмосфере вам сейчас было бы приятнее всего оказаться?",
+                    options: [
+                        { id: "terrace", icon: "☕", title: "Уютная веранда с видом на воду", desc: "Свежий воздух, легкий плед на плечах и спокойная перспектива", placeText: "на открытой веранде у воды, где взгляд отдыхает на горизонте" },
+                        { id: "library", icon: "📚", title: "Старинная библиотека с высокими полками", desc: "Запах бумаги, мягкие настольные лампы и мудрая тишина", placeText: "в благородной тишине библиотеки, где время течет медленно и осмысленно" },
+                        { id: "forest", icon: "🌲", title: "Сосновая тропа после дождя", desc: "Запах хвои, мягкий мох под ногами и лучи сквозь кроны", placeText: "на лесной тропе, вдыхая чистый аромат сосновой хвои" }
+                    ]
+                },
+                sunny: {
+                    question: "Где это светлое состояние раскроется еще полнее?",
+                    options: [
+                        { id: "meadow", icon: "🌾", title: "Залитый солнцем холм с видом на океан", desc: "Теплый ветер, ощущение простора и полной свободы", placeText: "на высоком солнечном берегу, где ветер приносит ощущение свободы" },
+                        { id: "studio", icon: "🎨", title: "Светлая мастерская с большими окнами", desc: "Много воздуха, солнечные зайчики и пространство для идей", placeText: "в просторной светлой мастерской, где каждая деталь вдохновляет" },
+                        { id: "garden", icon: "🍋", title: "Южный дворик в тени оливковых деревьев", desc: "Журчание воды, блики солнца на каменной плитке", placeText: "в солнечном южном саду под шелест листвы" }
+                    ]
+                }
+            },
+
+            // Шаг 3: Что лучше делать (Действие)
+            actions: {
+                question: "Что бы вам хотелось сделать в этом месте в первую очередь?",
+                subtitle: "Выберите действие, от которого внутри становится легче.",
+                options: [
+                    {
+                        id: "pause",
+                        icon: "⏸️",
+                        title: "Поставить весь мир на паузу",
+                        desc: "Выключить уведомления, снять с себя ожидания на ближайшие полчаса",
+                        actionText: "официально разрешить себе ничего не решать и никуда не бежать",
+                        realStep: "Отложите телефон экраном вниз ровно на 10 минут и потянитесь всем телом."
+                    },
+                    {
+                        id: "warmth",
+                        icon: "🍵",
+                        title: "Согреть руки и почувствовать вкус",
+                        desc: "Медленно пить что-то горячее, чувствуя тепло каждого глотка",
+                        actionText: "согреть ладони о любимую кружку и вернуть внимание в простые телесные ощущения",
+                        realStep: "Налейте себе чашку теплого чая, какао или просто воды и выпейте её медленно, не глядя в экран."
+                    },
+                    {
+                        id: "sound",
+                        icon: "🎧",
+                        title: "Погрузиться в обволакивающий звук",
+                        desc: "Включить любимую мелодию или слушать шум природы",
+                        actionText: "укрыться за мягкой стеной любимой музыки или звуков природы",
+                        realStep: "Включите один трек, который ассоциируется у вас со спокойствием или приятным воспоминанием."
+                    },
+                    {
+                        id: "order",
+                        icon: "✨",
+                        title: "Выдохнуть лишнее и оставить главное",
+                        desc: "Выписать одну мысль на бумагу и освободить голову",
+                        actionText: "выгрузить лишние мысли из головы и оставить внутри только ясное пространство",
+                        realStep: "Напишите на листке бумаги одну вещь, которую вы точно НЕ будете делать сегодня — и вычеркните её с удовольствием."
+                    }
+                ]
+            },
+
+            // Шаг 4: Что иметь при себе (Талисман / Ресурс уверенности)
+            anchors: {
+                question: "Какой предмет или ощущение вы возьмете с собой как символ опоры?",
+                subtitle: "Это ваш внутренний «якорь» стабильности на сегодня.",
+                options: [
+                    {
+                        id: "blanket",
+                        icon: "🧶",
+                        title: "Тяжелый мягкий плед или уютный свитер",
+                        desc: "Ощущение защищенности, границ и физического уюта",
+                        anchorText: "ощущение мягкой брони, которая бережно хранит ваше тепло и личные границы",
+                        affirmation: "Мне не нужно заслуживать право на отдых. Моя безопасность и покой — на первом месте."
+                    },
+                    {
+                        id: "compass",
+                        icon: "🧭",
+                        title: "Внутренний компас и тихая уверенность",
+                        desc: "Знание, что вы уже справлялись со многим — справитесь и сейчас",
+                        anchorText: "тихое знание собственной силы: вы уже проходили через сложные дни и всегда находили путь",
+                        affirmation: "Я двигаюсь в своем собственном темпе. Одного маленького шага за раз более чем достаточно."
+                    },
+                    {
+                        id: "lantern",
+                        icon: "🏮",
+                        title: "Теплый фонарик, освещающий один шаг вперед",
+                        desc: "Не нужно видеть всю дорогу сразу — достаточно видеть следующий шаг",
+                        anchorText: "теплый луч света, которому не нужно освещать весь горизонт — только один спокойный шаг перед вами",
+                        affirmation: "Мне не нужно контролировать всё будущее прямо сейчас. В эту минуту со мной всё в порядке."
+                    },
+                    {
+                        id: "spark",
+                        icon: "🌟",
+                        title: "Маленькая искра живого интереса",
+                        desc: "Предвкушение чего-то приятного только для себя сегодня вечером",
+                        anchorText: "живую искру предвкушения и бережного любопытства к сегодняшнему дню",
+                        affirmation: "В моем дне всегда есть место для маленькой радости и тепла, созданных специально для меня."
+                    }
+                ]
+            }
+        };
+
+        /* ==========================================================================
+           2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
+           ========================================================================== */
+        let state = {
+            step: 0, // 0: intro/weather, 1: place, 2: action, 3: anchor, 4: result
+            answers: {
+                weather: null,
+                place: null,
+                action: null,
+                anchor: null
+            },
+            soundEnabled: false
+        };
+
+        /* ==========================================================================
+           3. ГЕНЕРАТИВНЫЙ ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API)
+           ========================================================================== */
+        class CalmAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.isPlaying = false;
+                this.noiseNode = null;
+                this.gainNode = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.init();
+                this.isPlaying = !this.isPlaying;
+                if (this.isPlaying) {
+                    this.startAmbientNoise();
+                    this.playChord([261.63, 329.63, 392.00, 493.88]);
+                } else {
+                    this.stopAmbientNoise();
+                }
+                return this.isPlaying;
+            }
+
+            // Мягкий фоновый розовый шум (эффект теплого дождя / бриза)
+            startAmbientNoise() {
+                if (!this.ctx || this.noiseNode) return;
+                const bufferSize = 2 * this.ctx.sampleRate;
+                const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    b3 = 0.86650 * b3 + white * 0.3104856;
+                    b4 = 0.55000 * b4 + white * 0.5329522;
+                    b5 = -0.7616 * b5 - white * 0.0168980;
+                    output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+                    output[i] *= 0.015; // Очень тихо
+                    b6 = white * 0.115926;
+                }
+
+                this.noiseNode = this.ctx.createBufferSource();
+                this.noiseNode.buffer = noiseBuffer;
+                this.noiseNode.loop = true;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 600;
+
+                this.gainNode = this.ctx.createGain();
+                this.gainNode.gain.setValueAtTime(0.01, this.ctx.currentTime);
+                this.gainNode.gain.linearRampToValueAtTime(0.25, this.ctx.currentTime + 2);
+
+                this.noiseNode.connect(filter);
+                filter.connect(this.gainNode);
+                this.gainNode.connect(this.ctx.destination);
+                this.noiseNode.start();
+            }
+
+            stopAmbientNoise() {
+                if (this.noiseNode && this.gainNode) {
+                    this.gainNode.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.8);
+                    setTimeout(() => {
+                        if (this.noiseNode) {
+                            this.noiseNode.stop();
+                            this.noiseNode.disconnect();
+                            this.noiseNode = null;
+                        }
+                    }, 800);
+                }
+            }
+
+            // Мягкий аккорд при выборе ответа
+            playChord(freqs = [261.63, 329.63, 392.00]) {
+                if (!this.isPlaying || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                freqs.forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.08);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.045, now + idx * 0.08 + 0.3);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 3.2);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 3.3);
+                });
+            }
+        }
+
+        const audio = new CalmAudioEngine();
+
+        /* ==========================================================================
+           4. СИСТЕМА ЧАСТИЦ И ПОГОДЫ НА CANVAS
+           ========================================================================== */
+        const canvas = document.getElementById('weather-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let particleMode = 'float'; // 'rain', 'mist', 'float', 'sunlight'
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createParticles(mode) {
+            particleMode = mode;
+            particles = [];
+            const count = mode === 'rain' ? 90 : 45;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2.8 + 1,
+                    speedX: (Math.random() - 0.5) * 0.4,
+                    speedY: mode === 'rain' ? Math.random() * 4 + 3 : (Math.random() - 0.5) * 0.5 - 0.2,
+                    alpha: Math.random() * 0.5 + 0.1,
+                    pulse: Math.random() * Math.PI
+                });
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => {
+                p.pulse += 0.02;
+                if (particleMode === 'rain') {
+                    ctx.strokeStyle = `rgba(200, 220, 255, ${p.alpha * 0.5})`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x - 1, p.y + 12);
+                    ctx.stroke();
+                    p.y += p.speedY;
+                    p.x -= 0.3;
+                    if (p.y > canvas.height) {
+                        p.y = -15;
+                        p.x = Math.random() * canvas.width;
+                    }
+                } else {
+                    const currentAlpha = p.alpha + Math.sin(p.pulse) * 0.12;
+                    const color = particleMode === 'sunlight'
+                        ? `rgba(253, 230, 138, ${Math.max(0.05, currentAlpha)})`
+                        : `rgba(255, 255, 255, ${Math.max(0.05, currentAlpha)})`;
+
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+
+                    if (p.y < -10) p.y = canvas.height + 10;
+                    if (p.y > canvas.height + 10) p.y = -10;
+                    if (p.x < -10) p.x = canvas.width + 10;
+                    if (p.x > canvas.width + 10) p.x = -10;
+                }
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        createParticles('float');
+        animateParticles();
+
+        /* ==========================================================================
+           5. УПРАВЛЕНИЕ UI И ПЕРЕХОДАМИ
+           ========================================================================== */
+        const appContainer = document.getElementById('app-container');
+        const bgLayer = document.getElementById('bg-layer');
+        const progressDots = document.getElementById('progress-dots');
+
+        function updateProgress() {
+            const totalSteps = 4;
+            progressDots.innerHTML = '';
+            for (let i = 0; i <= totalSteps; i++) {
+                const dot = document.createElement('div');
+                dot.className = `h-1.5 rounded-full transition-all duration-500 ${
+                    i === state.step ? 'w-6 bg-amber-200' : i < state.step ? 'w-2 bg-white/60' : 'w-2 bg-white/20'
+                }`;
+                progressDots.appendChild(dot);
+            }
+        }
+
+        function transitionRender(renderFn) {
+            appContainer.classList.remove('fade-enter-active');
+            appContainer.classList.add('fade-exit');
+
+            setTimeout(() => {
+                renderFn();
+                updateProgress();
+                appContainer.classList.remove('fade-exit');
+                appContainer.classList.add('fade-enter');
+                requestAnimationFrame(() => {
+                    appContainer.classList.add('fade-enter-active');
+                });
+            }, 350);
+        }
+
+        // Постепенное "потепление" фона по мере прохождения шагов
+        function evolveAtmosphere(stepIndex) {
+            const w = state.answers.weather;
+            if (!w) return;
+
+            if (stepIndex === 1) {
+                bgLayer.style.background = w.theme.bg;
+                createParticles(w.theme.particleMode);
+            } else if (stepIndex === 2) {
+                // Смягчаем дождь в парящие огоньки, добавляем тепла в фон
+                createParticles('float');
+                bgLayer.style.background = "linear-gradient(160deg, #1e293b 0%, #3b4252 50%, #5e5468 100%)";
+            } else if (stepIndex === 3) {
+                createParticles('sunlight');
+                bgLayer.style.background = "linear-gradient(160deg, #2b3a4a 0%, #4a5568 45%, #8c6d62 100%)";
+            } else if (stepIndex === 4) {
+                createParticles('sunlight');
+                bgLayer.style.background = "linear-gradient(160deg, #1f3a4d 0%, #3d5a6c 45%, #b07d62 100%)";
+            }
+        }
+
+        /* ==========================================================================
+           6. РЕНДЕР ШАГОВ
+           ========================================================================== */
+        function renderStep() {
+            if (state.step === 0) renderWeatherStep();
+            else if (state.step === 1) renderPlaceStep();
+            else if (state.step === 2) renderActionStep();
+            else if (state.step === 3) renderAnchorStep();
+            else if (state.step === 4) renderResultStep();
+        }
+
+        function renderWeatherStep() {
+            const data = scenarioTree.weather;
+            appContainer.innerHTML = `
+                <div class="text-center mb-8">
+                    <span class="inline-block text-xs uppercase tracking-widest text-amber-200/80 mb-2">Шаг 1 из 4 • Настройка</span>
+                    <h1 class="text-3xl sm:text-4xl font-medium leading-tight mb-3">${data.question}</h1>
+                    <p class="text-sm text-white/70 font-light">${data.subtitle}</p>
+                </div>
+                <div class="grid grid-cols-1 gap-3.5">
+                    ${data.options.map(opt => `
+                        <button onclick="selectWeather('${opt.id}')" class="option-btn w-full text-left p-4 sm:p-5 rounded-2xl flex items-center gap-4">
+                            <span class="text-3xl sm:text-4xl">${opt.icon}</span>
+                            <div>
+                                <div class="font-medium text-base sm:text-lg text-white">${opt.title}</div>
+                                <div class="text-xs sm:text-sm text-white/65 font-light mt-0.5">${opt.desc}</div>
+                            </div>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderPlaceStep() {
+            const weatherObj = state.answers.weather;
+            const placeGroup = scenarioTree.places[weatherObj.id];
+
+            appContainer.innerHTML = `
+                <div class="mb-6">
+                    <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs sm:text-sm text-amber-100/90 italic mb-6 flex items-center gap-3">
+                        <span class="text-xl">${weatherObj.icon}</span>
+                        <span>«${weatherObj.empathy}»</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="inline-block text-xs uppercase tracking-widest text-amber-200/80 mb-2">Шаг 2 из 4 • Пространство</span>
+                        <h2 class="text-2xl sm:text-3xl font-medium leading-snug mb-2">${placeGroup.question}</h2>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-3.5">
+                    ${placeGroup.options.map(opt => `
+                        <button onclick="selectPlace('${opt.id}')" class="option-btn w-full text-left p-4 sm:p-5 rounded-2xl flex items-center gap-4">
+                            <span class="text-3xl">${opt.icon}</span>
+                            <div>
+                                <div class="font-medium text-base sm:text-lg">${opt.title}</div>
+                                <div class="text-xs sm:text-sm text-white/65 font-light mt-0.5">${opt.desc}</div>
+                            </div>
+                        </button>
+                    `).join('')}
+                </div>
+                <button onclick="goBack()" class="mt-6 text-xs text-white/50 hover:text-white/90 transition block mx-auto">← Вернуться назад</button>
+            `;
+        }
+
+        function renderActionStep() {
+            const data = scenarioTree.actions;
+            appContainer.innerHTML = `
+                <div class="text-center mb-7">
+                    <span class="inline-block text-xs uppercase tracking-widest text-amber-200/80 mb-2">Шаг 3 из 4 • Бережное действие</span>
+                    <h2 class="text-2xl sm:text-3xl font-medium leading-snug mb-2">${data.question}</h2>
+                    <p class="text-sm text-white/70 font-light">${data.subtitle}</p>
+                </div>
+                <div class="grid grid-cols-1 gap-3.5">
+                    ${data.options.map(opt => `
+                        <button onclick="selectAction('${opt.id}')" class="option-btn w-full text-left p-4 sm:p-5 rounded-2xl flex items-center gap-4">
+                            <span class="text-3xl">${opt.icon}</span>
+                            <div>
+                                <div class="font-medium text-base sm:text-lg">${opt.title}</div>
+                                <div class="text-xs sm:text-sm text-white/65 font-light mt-0.5">${opt.desc}</div>
+                            </div>
+                        </button>
+                    `).join('')}
+                </div>
+                <button onclick="goBack()" class="mt-6 text-xs text-white/50 hover:text-white/90 transition block mx-auto">← Вернуться назад</button>
+            `;
+        }
+
+        function renderAnchorStep() {
+            const data = scenarioTree.anchors;
+            appContainer.innerHTML = `
+                <div class="text-center mb-7">
+                    <span class="inline-block text-xs uppercase tracking-widest text-amber-200/80 mb-2">Шаг 4 из 4 • Артефакт силы</span>
+                    <h2 class="text-2xl sm:text-3xl font-medium leading-snug mb-2">${data.question}</h2>
+                    <p class="text-sm text-white/70 font-light">${data.subtitle}</p>
+                </div>
+                <div class="grid grid-cols-1 gap-3.5">
+                    ${data.options.map(opt => `
+                        <button onclick="selectAnchor('${opt.id}')" class="option-btn w-full text-left p-4 sm:p-5 rounded-2xl flex items-center gap-4">
+                            <span class="text-3xl">${opt.icon}</span>
+                            <div>
+                                <div class="font-medium text-base sm:text-lg">${opt.title}</div>
+                                <div class="text-xs sm:text-sm text-white/65 font-light mt-0.5">${opt.desc}</div>
+                            </div>
+                        </button>
+                    `).join('')}
+                </div>
+                <button onclick="goBack()" class="mt-6 text-xs text-white/50 hover:text-white/90 transition block mx-auto">← Вернуться назад</button>
+            `;
+        }
+
+        /* ==========================================================================
+           7. ГЕНЕРАЦИЯ ФИНАЛЬНОЙ КАРТОЧКИ (ГОТОВАЯ ТОЧКА ДЛЯ ПОДКЛЮЧЕНИЯ ИИ)
+           ========================================================================== */
+        function composeSanctuaryMessage() {
+            const { weather, place, action, anchor } = state.answers;
+
+            // --- ПРИМЕЧАНИЕ ДЛЯ БУДУЩЕЙ ИНТЕГРАЦИИ С ИИ (OpenAI / Claude / Gemini) ---
+            // Здесь можно отправить async запрос к API с выбранными объектами:
+            // prompt = `Погода внутри: ${weather.title}. Место: ${place.title}. Действие: ${action.title}. Якорь: ${anchor.title}. Напиши короткий терапевтический текст поддержки.`
+            // А сейчас работает мгновенный локальный синтезатор текста:
+
+            const story = `Прямо сейчас представьте, что вы находитесь ${place.placeText}. Вам больше не нужно торопиться. Позвольте себе ${action.actionText}, чувствуя рядом ${anchor.anchorText}.`;
+
+            return {
+                story,
+                affirmation: anchor.affirmation,
+                realStep: action.realStep,
+                icons: `${weather.icon} → ${place.icon} • ${action.icon} • ${anchor.icon}`
+            };
+        }
+
+        function renderResultStep() {
+            const result = composeSanctuaryMessage();
+
+            appContainer.innerHTML = `
+                <div class="text-center">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-200/15 border border-amber-200/30 text-amber-100 text-xs mb-4">
+                        <span>${result.icons}</span>
+                    </div>
+
+                    <h2 class="text-3xl sm:text-4xl font-medium mb-4">Ваша точка опоры</h2>
+
+                    <!-- Персональная визуализация -->
+                    <p class="text-base sm:text-lg text-white/90 leading-relaxed font-light mb-6">
+                        ${result.story}
+                    </p>
+
+                    <!-- Карточка-аффирмация -->
+                    <div class="p-5 rounded-2xl bg-white/10 border border-white/20 mb-6">
+                        <div class="text-xs uppercase tracking-widest text-amber-200/80 mb-2">Внутренняя настройка</div>
+                        <p class="serif-text text-xl sm:text-2xl italic text-white">«${result.affirmation}»</p>
+                    </div>
+
+                    <!-- Практический микро-шаг -->
+                    <div class="text-left p-4 rounded-2xl bg-emerald-950/30 border border-emerald-300/20 mb-7 flex items-start gap-3.5">
+                        <span class="text-2xl mt-0.5">🌱</span>
+                        <div>
+                            <div class="text-xs uppercase tracking-wider text-emerald-200/90 font-semibold mb-1">Маленький шаг в реальности:</div>
+                            <div class="text-sm text-white/85 font-light">${result.realStep}</div>
+                        </div>
+                    </div>
+
+                    <!-- Интерактивный круг дыхания -->
+                    <div class="my-6 py-4 flex flex-col items-center justify-center">
+                        <div class="relative flex items-center justify-center w-24 h-24">
+                            <div class="absolute inset-0 rounded-full bg-amber-200/20 breathe-circle"></div>
+                            <div class="w-14 h-14 rounded-full bg-amber-100/30 backdrop-blur-sm flex items-center justify-center text-xs text-white/90 font-medium">
+                                Выдох
+                            </div>
+                        </div>
+                        <span class="text-xs text-white/50 mt-4">Сделайте один медленный вдох и длинный выдох синхронно с кругом</span>
+                    </div>
+
+                    <!-- Кнопки действий -->
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center mt-6">
+                        <button onclick="copyResult()" id="copy-btn" class="option-btn px-5 py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2">
+                            <span>📋</span> <span>Сохранить рецепт себе</span>
+                        </button>
+                        <button onclick="restartTest()" class="px-5 py-3 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/10 transition">
+                            Пройти ещё раз
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* ==========================================================================
+           8. ОБРАБОТЧИКИ ВЫБОРА
+           ========================================================================== */
+        window.selectWeather = function(id) {
+            const chosen = scenarioTree.weather.options.find(o => o.id === id);
+            state.answers.weather = chosen;
+            state.step = 1;
+            audio.playChord(chosen.theme.chord);
+            evolveAtmosphere(1);
+            transitionRender(renderStep);
+        };
+
+        window.selectPlace = function(id) {
+            const weatherId = state.answers.weather.id;
+            const chosen = scenarioTree.places[weatherId].options.find(o => o.id === id);
+            state.answers.place = chosen;
+            state.step = 2;
+            audio.playChord([293.66, 369.99, 440.00]);
+            evolveAtmosphere(2);
+            transitionRender(renderStep);
+        };
+
+        window.selectAction = function(id) {
+            const chosen = scenarioTree.actions.options.find(o => o.id === id);
+            state.answers.action = chosen;
+            state.step = 3;
+            audio.playChord([329.63, 415.30, 493.88]);
+            evolveAtmosphere(3);
+            transitionRender(renderStep);
+        };
+
+        window.selectAnchor = function(id) {
+            const chosen = scenarioTree.anchors.options.find(o => o.id === id);
+            state.answers.anchor = chosen;
+            state.step = 4;
+            audio.playChord([261.63, 329.63, 392.00, 523.25]);
+            evolveAtmosphere(4);
+            transitionRender(renderStep);
+        };
+
+        window.goBack = function() {
+            if (state.step > 0) {
+                state.step--;
+                evolveAtmosphere(state.step || 1);
+                transitionRender(renderStep);
+            }
+        };
+
+        window.restartTest = function() {
+            state.step = 0;
+            state.answers = { weather: null, place: null, action: null, anchor: null };
+            bgLayer.style.background = "linear-gradient(160deg, #1a2436 0%, #2c3e50 50%, #3d566e 100%)";
+            createParticles('float');
+            transitionRender(renderStep);
+        };
+
+        window.copyResult = function() {
+            const res = composeSanctuaryMessage();
+            const textToCopy = `🌿 Моя точка опоры на сегодня:\n\n${res.story}\n\n✨ «${res.affirmation}»\n\n🌱 Маленький шаг: ${res.realStep}`;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const btn = document.getElementById('copy-btn');
+                btn.innerHTML = `<span>✅</span> <span>Скопировано в буфер</span>`;
+                setTimeout(() => {
+                    btn.innerHTML = `<span>📋</span> <span>Сохранить рецепт себе</span>`;
+                }, 2500);
+            });
+        };
+
+        // Переключатель звука
+        document.getElementById('sound-toggle').addEventListener('click', () => {
+            const active = audio.toggle();
+            document.getElementById('sound-icon').textContent = active ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = active ? 'Звук вкл' : 'Звук выкл';
+        });
+
+        // Первичный запуск
+        updateProgress();
+        renderStep();
+    </script>
+</body>
+</html>
