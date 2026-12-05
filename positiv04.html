@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Архитектура Места Силы</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #070b14;
+            --bg-bottom: #131c31;
+            --accent: #f59e0b;
+            --accent-soft: rgba(245, 158, 11, 0.25);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 16px;
+            overflow-x: hidden;
+            transition: background 1.5s ease;
+        }
+
+        #ambient-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .sound-btn {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 20;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .sound-btn:hover { border-color: var(--accent); }
+
+        .main-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 660px;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 32px;
+            padding: 42px 36px;
+            box-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.8), 0 0 50px -15px var(--accent-soft);
+            transition: all 0.6s ease;
+        }
+
+        @media (max-width: 540px) {
+            .main-card { padding: 28px 20px; border-radius: 24px; }
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cormorant Garamond', serif;
+            line-height: 1.2;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--accent);
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .hero-title {
+            font-size: 2.75rem;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+
+        .hero-desc {
+            color: var(--muted);
+            font-size: 1.04rem;
+            line-height: 1.65;
+            margin-bottom: 30px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 18px 28px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #090d16;
+            background: linear-gradient(135deg, #fde68a 0%, var(--accent) 100%);
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            box-shadow: 0 12px 30px -8px var(--accent-soft);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        /* Шаги и прогресс */
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 10px;
+        }
+
+        .progress-line {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 12px var(--accent);
+        }
+
+        .q-title {
+            font-size: 1.85rem;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .q-subtitle {
+            font-size: 0.92rem;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 520px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+
+        .option-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px 18px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.28s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option-box:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .opt-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.02rem;
+            color: #fff;
+        }
+
+        .opt-icon { font-size: 1.6rem; }
+        .opt-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
+
+        /* ВИЗУАЛЬНОЕ ОКНО МЕСТА СИЛЫ (Живая Диорама) */
+        .portal-window {
+            width: 100%;
+            height: 220px;
+            border-radius: 22px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.6), 0 15px 35px -10px rgba(0,0,0,0.6);
+            transition: height 0.6s ease;
+        }
+
+        .portal-window.expanded {
+            height: 300px;
+        }
+
+        .portal-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .portal-overlay-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(9, 13, 22, 0.65);
+            backdrop-filter: blur(8px);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #fde68a;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        /* Паспорт Места Силы */
+        .place-header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .place-coords {
+            font-size: 0.78rem;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .place-title {
+            font-size: 2.35rem;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .place-summary-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .mini-tag {
+            font-size: 0.78rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.06);
+            color: #cbd5e1;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .section-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .section-card.law-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+            border-left: 3px solid var(--accent);
+        }
+
+        .section-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-text {
+            font-size: 0.98rem;
+            line-height: 1.7;
+            color: #e2e8f0;
+        }
+
+        .section-text p + p {
+            margin-top: 12px;
+        }
+
+        /* Режим 30-секундного погружения (Дыхание Места) */
+        .immersion-box {
+            text-align: center;
+            padding: 26px 18px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--accent);
+            border-radius: 22px;
+            margin-bottom: 22px;
+        }
+
+        .breath-circle {
+            width: 90px;
+            height: 90px;
+            margin: 18px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff 0%, var(--accent) 60%, transparent 100%);
+            opacity: 0.85;
+            animation: breatheAnim 8s infinite ease-in-out;
+            box-shadow: 0 0 40px var(--accent);
+        }
+
+        @keyframes breatheAnim {
+            0%, 100% { transform: scale(0.65); opacity: 0.5; }
+            50% { transform: scale(1.25); opacity: 1; }
+        }
+
+        .immersion-guide {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.55rem;
+            color: #fff;
+            min-height: 44px;
+            margin-bottom: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+        @media (max-width: 500px) {
+            .btn-group { flex-direction: column; }
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+        }
+
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="ambient-canvas"></canvas>
+    <button id="sound-btn" class="sound-btn" onclick="toggleAudio()">🔊 Атмосферный звук: ВКЛ</button>
+
+    <div class="main-card">
+
+        <!-- 1. ЭКРАН ВХОДА -->
+        <div id="screen-start" class="fade-in" style="text-align: center;">
+            <div class="eyebrow">✦ Глубокая реконструкция ресурса</div>
+            <h1 class="hero-title">Архитектура Твоего Места Силы</h1>
+            <p class="hero-desc">
+                У каждого человека есть идеальный внутренний ландшафт — пространство, попадая в которое даже мысленно на 30 секунд, нервная система сбрасывает напряжение или получает мощный прилив жизненных сил.
+                <br><br>
+                Ответь на 6 вопросов, чтобы шаг за шагом воссоздать физику, свет, воздух и архитектуру твоего личного Места Силы.
+            </p>
+            <button class="btn-primary" onclick="startBuilder()">Начать создание пространства</button>
+        </div>
+
+        <!-- 2. ЭКРАН ВОПРОСОВ -->
+        <div id="screen-quiz" class="hidden">
+            <div class="step-header">
+                <span id="step-count">Слой 1 из 6</span>
+                <span id="step-layer">Фундамент состояния</span>
+            </div>
+            <div class="progress-line">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+
+            <div id="question-wrap">
+                <h2 id="q-title" class="q-title"></h2>
+                <p id="q-subtitle" class="q-subtitle"></p>
+                <div id="options-grid" class="options-grid"></div>
+            </div>
+        </div>
+
+        <!-- 3. ЭКРАН РЕЗУЛЬТАТА (ПОЛНЫЙ ПАСПОРТ МЕСТА СИЛЫ) -->
+        <div id="screen-result" class="hidden">
+            
+            <!-- Живое визуальное окно в созданный мир -->
+            <div id="portal-window" class="portal-window">
+                <div class="portal-overlay-badge" id="portal-badge">✦ Живая проекция</div>
+                <svg id="portal-svg" class="portal-svg" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"></svg>
+            </div>
+
+            <!-- Блок 30-секундной практики погружения (скрыт по умолчанию, открывается кнопкой) -->
+            <div id="immersion-box" class="immersion-box hidden">
+                <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent);">Практика присутствия</div>
+                <div class="breath-circle"></div>
+                <div id="immersion-text" class="immersion-guide">Сделай глубокий вдох... Почувствуй воздух этого места.</div>
+                <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">Следуй за пульсацией сферы глазами</p>
+                <button class="btn-primary btn-secondary" style="padding: 12px 20px; font-size: 0.9rem;" onclick="stopImmersion()">Вернуться к описанию</button>
+            </div>
+
+            <!-- Текстовое описание паспорта -->
+            <div id="passport-content">
+                <div class="place-header">
+                    <div id="res-coords" class="place-coords"></div>
+                    <h2 id="res-title" class="place-title"></h2>
+                    <div id="res-tags" class="place-summary-tags"></div>
+                </div>
+
+                <!-- 1. Сенсорная картина -->
+                <div class="section-card">
+                    <div class="section-label">🏞 Панорама и сенсорика твоего пространства</div>
+                    <div id="res-sensory" class="section-text"></div>
+                </div>
+
+                <!-- 2. Психологический механизм -->
+                <div class="section-card">
+                    <div class="section-label">🧬 Почему именно это место даёт тебе силу</div>
+                    <div id="res-psychology" class="section-text"></div>
+                </div>
+
+                <!-- 3. Неприкосновенный закон -->
+                <div class="section-card law-card">
+                    <div class="section-label">🛡 Главный закон твоей территории</div>
+                    <div id="res-law" class="section-text"></div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button id="btn-immerse" class="btn-primary" onclick="startImmersion()">🧘‍♂️ Погрузиться в Место Силы (30 сек)</button>
+                <button class="btn-primary btn-secondary" onclick="resetBuilder()">Собрать другое место</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ==========================================
+           1. УЛУЧШЕННЫЙ МЯГКИЙ AMBIENT-СИНТЕЗАТОР
+              (С фильтром низких частот и эхом)
+           ========================================== */
+        let audioCtx = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleAudio() {
+            isMuted = !isMuted;
+            document.getElementById('sound-btn').innerText = isMuted ? '🔇 Атмосферный звук: ВЫКЛ' : '🔊 Атмосферный звук: ВКЛ';
+        }
+
+        // Мягкий обволакивающий аккорд (Low-pass фильтр убирает резкость)
+        function playWarmPad(freqs = [220, 277.18, 329.63, 440], duration = 3.2) {
+            if (isMuted) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+
+            // Мастер-фильтр для бархатного тембра
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(900, now);
+            filter.frequency.exponentialRampToValueAtTime(350, now + duration);
+
+            // Эффект простого эха (Delay)
+            const delay = audioCtx.createDelay();
+            delay.delayTime.value = 0.28;
+            const feedback = audioCtx.createGain();
+            feedback.gain.value = 0.25;
+            delay.connect(feedback);
+            feedback.connect(delay);
+
+            filter.connect(audioCtx.destination);
+            filter.connect(delay);
+            delay.connect(audioCtx.destination);
+
+            freqs.forEach((f, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+                // Легкий детюн для объемного звучания
+                osc.frequency.setValueAtTime(f + (i * 0.4), now);
+
+                // Плавная атака (без щелчка) и долгий хвост
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(0.06 / freqs.length, now + 0.45);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(filter);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            });
+        }
+
+        /* ==========================================
+           2. ФОНОВЫЕ ЧАСТИЦЫ АТМОСФЕРЫ
+           ========================================== */
+        const canvas = document.getElementById('ambient-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let pColor = '245, 158, 11';
+        let pSpeed = 0.6;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        for (let i = 0; i < 50; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.5 + 0.8,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: -Math.random() * 0.5 - 0.1,
+                a: Math.random() * 0.5 + 0.15
+            });
+        }
+
+        function drawAmbient() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx * pSpeed;
+                p.y += p.vy * pSpeed;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${pColor}, ${p.a})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(drawAmbient);
+        }
+        drawAmbient();
+
+        /* ==========================================
+           3. 6 СЛОЕВ АРХИТЕКТУРЫ МЕСТА СИЛЫ
+           ========================================== */
+        const layers = [
+            {
+                layerName: "Слой 1: Энергетический запрос",
+                title: "Какое чувство должно встретить тебя с первого же вдоха в этом месте?",
+                subtitle: "Это определит главную функцию твоего Места Силы.",
+                options: [
+                    {
+                        icon: "🔥",
+                        title: "Мощный прилив жизненных сил",
+                        desc: "Ощущение куража, тепла в груди, бодрости и готовности свернуть горы.",
+                        id: "vitality",
+                        tag: "⚡ Заряд энергии",
+                        chord: [196.00, 293.66, 392.00, 493.88],
+                        psych: "Твоя нервная система сейчас ищет не просто отдых, а **распаковку заблокированного драйва**. В повседневной рутине ты тратишь много сил на самоконтроль, поэтому твоё Место Силы работает как мощный энергетический реактор, возвращающий вкус к жизни и смелость желаний."
+                    },
+                    {
+                        icon: "🛡",
+                        title: "Абсолютная безопасность и покой",
+                        desc: "Глубокий выдох, защищённость от всего мира и тишина, в которой ничего не нужно доказывать.",
+                        id: "safety",
+                        tag: "🛡 Глубокий покой",
+                        chord: [174.61, 261.63, 329.63, 392.00],
+                        psych: "Ты несёшь на себе слишком много чужих ожиданий и ответственности. Твоё Место Силы спроектировано как **абсолютное сенсорное убежище**: оно мгновенно снимает мышечный панцирь и даёт базовое чувство, что мир вокруг безопасен и дружелюбен."
+                    },
+                    {
+                        icon: "🌬",
+                        title: "Кристальная ясность и свобода",
+                        desc: "Чувство полёта, свежести в голове, когда все мелкие тревоги остаются далеко внизу.",
+                        id: "clarity",
+                        tag: "🌬 Ясность и масштаб",
+                        chord: [220.00, 329.63, 440.00, 554.37],
+                        psych: "Тебе физически необходим простор и воздух. Когда вокруг слишком много деталей и суеты, ты теряешь крылья. Твоё Место Силы работает через **эффект масштаба**: поднимая тебя над бытом, оно мгновенно очищает сознание и возвращает видение главного."
+                    },
+                    {
+                        icon: "🌲",
+                        title: "Глубинное заземление и стержень",
+                        desc: "Спокойная, вековая уверенность в себе, непоколебимость и контакт со своей природой.",
+                        id: "grounding",
+                        tag: "🌲 Несокрушимая опора",
+                        chord: [146.83, 220.00, 293.66, 369.99],
+                        psych: "Твой главный ресурс — это **контакт с фундаментальной устойчивостью**. Когда внешний мир штормит и меняется слишком быстро, это пространство возвращает тебе гравитацию, спокойное достоинство и уверенность в собственном пути."
+                    }
+                ]
+            },
+            {
+                layerName: "Слой 2: География и рельеф",
+                title: "Выбери природный ландшафт своего мира:",
+                subtitle: "Где твоя душа чувствует самый сильный резонанс?",
+                options: [
+                    {
+                        icon: "🌊",
+                        title: "Высокий мыс над тёплым океаном",
+                        desc: "Скалистый берег, бескрайняя бирюзовая вода до самого горизонта и шум прибоя внизу.",
+                        id: "ocean",
+                        tag: "🌊 Океанский мыс",
+                        noun: "Мыс",
+                        chord: [196.00, 246.94, 293.66, 392.00],
+                        sensory: "Твоё пространство расположено на высоком скалистом мысе, далеко выдающемся в бескрайний океан. Внизу мерно и мощно дышит вода, разбиваясь о тёплые камни, а перед глазами открывается чистая линия горизонта на сотни миль."
+                    },
+                    {
+                        icon: "🏔",
+                        title: "Горное плато выше облаков",
+                        desc: "Величественные пики, альпийские луга и море белых облаков, плывущих прямо под ногами.",
+                        id: "mountains",
+                        tag: "🏔 Небесное плато",
+                        noun: "Вершина",
+                        chord: [220.00, 277.18, 329.63, 440.00],
+                        sensory: "Твоя территория находится на заповедном горном плато, куда не долетает ни один звук из долин. Прямо под тобой медленно плывёт густое море облаков, а вокруг возвышаются древние безмолвные вершины."
+                    },
+                    {
+                        icon: "🌿",
+                        title: "Заповедный лес с живым озером",
+                        desc: "Вековые деревья-великаны, мягкий мох и зеркальная гладь лесного озера в тайной долине.",
+                        id: "forest",
+                        tag: "🌿 Тайная долина",
+                        noun: "Заповедник",
+                        chord: [174.61, 220.00, 261.63, 349.23],
+                        sensory: "Ты находишься в сердце сокрытой от мира лесной долины у зеркального озера. Вокруг стоят исполинские вековые деревья, чьи кроны мягко фильтруют свет, создавая ощущение живого природного храма."
+                    },
+                    {
+                        icon: "🏜",
+                        title: "Каньон красного камня и оазис",
+                        desc: "Тёплые величественные скалы, гладкий золотой песок и живой изумрудный источник.",
+                        id: "canyon",
+                        tag: "🏜 Золотой каньон",
+                        noun: "Оазис",
+                        chord: [164.81, 207.65, 246.94, 329.63],
+                        sensory: "Вокруг тебя раскинулся величественный каньон из тёплого золотисто-красного камня, хранящего солнечный жар тысячелетий. В самом его центре бьёт чистейший прохладный оазис, окружённый зеленью."
+                    }
+                ]
+            },
+            {
+                layerName: "Слой 3: Освещение и небо",
+                title: "Какой свет наполняет твоё Место Силы?",
+                subtitle: "Освещение задаёт эмоциональную температуру пространства.",
+                options: [
+                    {
+                        icon: "🌅",
+                        title: "Янтарный закат «Золотого часа»",
+                        desc: "Мягкое медовое солнце у горизонта, окрашивающее всё вокруг в тёплое золото и пурпур.",
+                        id: "sunset",
+                        tag: "🌅 Медовый закат",
+                        adj: "Янтарного Заката",
+                        theme: ["#1c0d18", "#451a03", "#f59e0b", "245, 158, 11"],
+                        chord: [196.00, 293.66, 369.99, 440.00],
+                        lightText: "Небо здесь всегда пребывает в состоянии бесконечного «золотого часа»: густой янтарный и медовый свет заливает всё вокруг, делая тени мягкими, а воздух — почти осязаемо тёплым."
+                    },
+                    {
+                        icon: "☀️",
+                        title: "Хрустальное утро после дождя",
+                        desc: "Ослепительно чистый утренний свет, капли росы и ощущение нового начала.",
+                        id: "morning",
+                        tag: "☀️ Чистый рассвет",
+                        adj: "Утренней Зари",
+                        theme: ["#081c24", "#0f3d3e", "#38bdf8", "56, 189, 248"],
+                        chord: [261.63, 329.63, 392.00, 523.25],
+                        lightText: "Здесь царит сияющее, умытое утро: прозрачные солнечные лучи играют в каплях росы, а свет такой чистый и радостный, словно весь мир только что родился заново."
+                    },
+                    {
+                        icon: "🌌",
+                        title: "Бархатная ночь и Аврора",
+                        desc: "Огромные близкие звёзды и медленные изумрудно-фиолетовые всполохи сияния в небе.",
+                        id: "night",
+                        tag: "🌌 Звёздная Аврора",
+                        adj: "Северного Сияния",
+                        theme: ["#06071b", "#1e1b4b", "#a78bfa", "167, 139, 250"],
+                        chord: [146.83, 220.00, 277.18, 329.63],
+                        lightText: "Над этим местом раскинулся глубокий бархатный купол ночи, усыпанный мириадами близких звёзд и озарённый плавными изумрудно-сиреневыми лентами северного сияния."
+                    },
+                    {
+                        icon: "🌩",
+                        title: "Тёплые сумерки и летняя зарница",
+                        desc: "Уютный полумрак, серебристые облака и тёплое дыхание приближающейся летней грозы.",
+                        id: "twilight",
+                        tag: "🌩 Грозовой бархат",
+                        adj: "Тихих Зарниц",
+                        theme: ["#0f172a", "#1e293b", "#6ee7b7", "110, 231, 183"],
+                        chord: [164.81, 246.94, 329.63, 392.00],
+                        lightText: "Пространство погружено в уютные бархатные сумерки: на горизонте беззвучно вспыхивают тёплые летние зарницы, подсвечивая облака серебром и создавая непередаваемое чувство уюта."
+                    }
+                ]
+            },
+            {
+                layerName: "Слой 4: Архитектура укрытия",
+                title: "Где именно ты располагаешься внутри этого ландшафта?",
+                subtitle: "Точка, где твоё тело чувствует максимальный комфорт.",
+                options: [
+                    {
+                        icon: "🔥",
+                        title: "Открытая каменная терраса с живым огнём",
+                        desc: "Тёплый природный камень, глубокие мягкие кресла и чаша с живым пламенем в центре.",
+                        id: "terrace",
+                        archName: "Терраса Живого Огня",
+                        chord: [220.00, 277.18, 329.63],
+                        shelterText: "Твоя личная точка покоя — просторная терраса из тёплого тёсаного камня с чашей живого огня в центре и глубоким уютным креслом, откуда открывается круговой обзор на всю красоту мира."
+                    },
+                    {
+                        icon: "🏛",
+                        title: "Панорамный павильон из стекла и кедра",
+                        desc: "Прозрачные стены и крыша, тёплый деревянный пол, пледы и полная защита от ветра.",
+                        id: "pavilion",
+                        archName: "Хрустальный Павильон",
+                        chord: [261.63, 329.63, 392.00],
+                        shelterText: "Для тебя выстроен уединённый павильон из векового кедра и абсолютно прозрачного стекла: ты находишься в полном тепле и уюте, но при этом слит(а) с природой на все 360 градусов."
+                    },
+                    {
+                        icon: "⛩",
+                        title: "Древняя мраморная беседка у воды",
+                        desc: "Изящные колонны, тёплые ступени, спускающиеся к воде, и лёгкие полупрозрачные ткани на ветру.",
+                        id: "rotunda",
+                        archName: "Белая Ротонда",
+                        chord: [196.00, 246.94, 293.66],
+                        shelterText: "Твой центр — белоснежная мраморная ротонда у самой воды, где лёгкие льняные занавеси колышутся от бриза, а тёплые каменные ступени хранят ласковое солнечное тепло."
+                    },
+                    {
+                        icon: "🌿",
+                        title: "Подвесная лаунж-палуба среди ветвей",
+                        desc: "Деревянный помост на высоте с мягкими подушками, гамаком и тёплыми фонариками.",
+                        id: "deck",
+                        archName: "Небесная Палуба",
+                        chord: [174.61, 220.00, 261.63],
+                        shelterText: "Твоё укрытие — парящая деревянная палуба на высоте, устланная мягкими подушками и подсвеченная тёплыми золотистыми огнями, где можно лежать и смотреть прямо в небо."
+                    }
+                ]
+            },
+            {
+                layerName: "Слой 5: Воздух, звук и аромат",
+                title: "Сделай глубокий вдох: чем пахнет и как звучит это место?",
+                subtitle: "Обоняние и слух напрямую включают центры удовольствия и покоя в мозге.",
+                options: [
+                    {
+                        icon: "🌲",
+                        title: "Хвоя, дымок кедра и треск поленьев",
+                        desc: "Густой смолистый аромат нагретой сосны и умиротворяющее потрескивание костра.",
+                        chord: [146.83, 220.00, 293.66],
+                        airText: "Воздух здесь густой и целебный: он напоён ароматом нагретой хвои, смолы и благородного кедрового дымка под тихое, гипнотическое потрескивание огня."
+                    },
+                    {
+                        icon: "🌊",
+                        title: "Морская соль, тёплый бриз и ритм волн",
+                        desc: "Свежий ветер южных морей и глубокий, мерный гул океанского прибоя.",
+                        chord: [196.00, 293.66, 392.00],
+                        airText: "Каждый вдох наполняет лёгкие свежестью морской соли, свободы и тёплого ветра, а мерный, глубокий ритм волн синхронизируется с биением твоего сердца."
+                    },
+                    {
+                        icon: "⛈",
+                        title: "Чистый озон, мокрая земля и шёпот капель",
+                        desc: "Пьянящий воздух после летней грозы, аромат трав и мягкий шелест воды.",
+                        chord: [174.61, 261.63, 349.23],
+                        airText: "Здесь царит головокружительный аромат грозового озона, умытой листвы и диких трав, сопровождаемый мягким, убаюкивающим шелестом дождевых капель."
+                    },
+                    {
+                        icon: "🌸",
+                        title: "Цветущий жасмин, мёд и звенящая тишина",
+                        desc: "Тёплый ночной воздух южного сада и редкий перезвон ветряных колокольчиков.",
+                        chord: [220.00, 329.63, 440.00],
+                        airText: "В воздухе разлита тонкая сладость цветущих трав, белого жасмина и дикого мёда, а тишина такая глубокая и бархатная, что её лишь изредка подчёркивает нежный хрустальный перезвон."
+                    }
+                ]
+            },
+            {
+                layerName: "Слой 6: Главный закон территории",
+                title: "Установи нерушимое правило своего Места Силы:",
+                subtitle: "Что происходит с тобой в ту же секунду, когда ты переступаешь порог этого мира?",
+                options: [
+                    {
+                        icon: "⏳",
+                        title: "Закон Остановки Времени",
+                        desc: "Здесь нет спешки, дедлайнов и слова «надо». Время ждёт тебя столько, сколько нужно.",
+                        chord: [196.00, 261.63, 329.63, 392.00],
+                        lawTitle: "Закон Вневременья:",
+                        lawText: "«Как только я вхожу в это пространство, часы останавливаются. Мне не нужно никуда бежать, ничего доказывать и ни за кем успевать. Весь мир подождёт, пока я наполняюсь силой»."
+                    },
+                    {
+                        icon: "👑",
+                        title: "Закон Абсолютной Неприкосновенности",
+                        desc: "Ни одна чужая оценка, критика или тревога физически не могут пересечь границу этого места.",
+                        chord: [220.00, 277.18, 329.63, 440.00],
+                        lawTitle: "Закон Неприкосновенности:",
+                        lawText: "«На этой территории чужие мнения, ожидания и тревоги теряют всякую силу и рассыпаются в пыль у порога. Здесь существую только я и моя настоящая ценность»."
+                    },
+                    {
+                        icon: "⚡",
+                        title: "Закон Неиссякаемого Источника",
+                        desc: "Каждая секунда здесь умножает мою энергию в десять раз и сжигает любую усталость.",
+                        chord: [196.00, 293.66, 392.00, 587.33],
+                        lawTitle: "Закон Регенерации:",
+                        lawText: "«Земля, свет и воздух этого места мгновенно забирают мою усталость и вливают в тело чистую, горячую жизненную силу. Я выхожу отсюда обновлённым и неуязвимым»."
+                    },
+                    {
+                        icon: "🧭",
+                        title: "Закон Кристальной Правды",
+                        desc: "Здесь отпадает вся шелуха и сомнения, и я мгновенно понимаю правильное решение.",
+                        chord: [261.63, 329.63, 392.00, 523.25],
+                        lawTitle: "Закон Истинного Вектора:",
+                        lawText: "«В тишине этого пространства любой туман сомнений рассеивается. Здесь я отчётливо слышу свой собственный голос и точно знаю, куда и зачем мне идти дальше»."
+                    }
+                ]
+            }
+        ];
+
+        // Выбор пользователя
+        let currentIdx = 0;
+        let userBuild = {};
+        let immersionTimer = null;
+
+        function startBuilder() {
+            initAudio();
+            playWarmPad([196.00, 261.63, 329.63, 392.00], 3.0);
+            currentIdx = 0;
+            userBuild = { tags: [] };
+
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            renderLayer();
+        }
+
+        function renderLayer() {
+            const layer = layers[currentIdx];
+            const wrap = document.getElementById('question-wrap');
+            wrap.classList.remove('fade-in');
+            void wrap.offsetWidth;
+            wrap.classList.add('fade-in');
+
+            document.getElementById('step-count').innerText = `Слой ${currentIdx + 1} из ${layers.length}`;
+            document.getElementById('step-layer').innerText = layer.layerName;
+            document.getElementById('progress-fill').style.width = `${((currentIdx + 1) / layers.length) * 100}%`;
+
+            document.getElementById('q-title').innerText = layer.title;
+            document.getElementById('q-subtitle').innerText = layer.subtitle;
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            layer.options.forEach(opt => {
+                const box = document.createElement('div');
+                box.className = 'option-box';
+                box.innerHTML = `
+                    <div class="opt-head">
+                        <span class="opt-icon">${opt.icon}</span>
+                        <span>${opt.title}</span>
+                    </div>
+                    <div class="opt-desc">${opt.desc}</div>
+                `;
+                box.onclick = () => pickOption(opt);
+                grid.appendChild(box);
+            });
+        }
+
+        function pickOption(opt) {
+            if (opt.chord) playWarmPad(opt.chord, 2.8);
+            if (opt.tag) userBuild.tags.push(opt.tag);
+
+            if (opt.theme) {
+                document.documentElement.style.setProperty('--bg-top', opt.theme[0]);
+                document.documentElement.style.setProperty('--bg-bottom', opt.theme[1]);
+                document.documentElement.style.setProperty('--accent', opt.theme[2]);
+                document.documentElement.style.setProperty('--accent-soft', `rgba(${opt.theme[3]}, 0.3)`);
+                pColor = opt.theme[3];
+            }
+
+            // Сохраняем параметры каждого слоя
+            if (currentIdx === 0) { userBuild.goalId = opt.id; userBuild.psych = opt.psych; }
+            if (currentIdx === 1) { userBuild.landId = opt.id; userBuild.noun = opt.noun; userBuild.sensory = opt.sensory; }
+            if (currentIdx === 2) { userBuild.lightId = opt.id; userBuild.adj = opt.adj; userBuild.lightText = opt.lightText; }
+            if (currentIdx === 3) { userBuild.archId = opt.id; userBuild.archName = opt.archName; userBuild.shelterText = opt.shelterText; }
+            if (currentIdx === 4) { userBuild.airText = opt.airText; }
+            if (currentIdx === 5) { userBuild.lawTitle = opt.lawTitle; userBuild.lawText = opt.lawText; }
+
+            currentIdx++;
+            if (currentIdx < layers.length) {
+                renderLayer();
+            } else {
+                generateSanctuary();
+            }
+        }
+
+        /* ==========================================
+           4. ПРОЦЕДУРНАЯ ОТРИСОВКА КАРТИНЫ МИРА (SVG)
+           ========================================== */
+        function renderPortalSVG() {
+            const svg = document.getElementById('portal-svg');
+            const light = userBuild.lightId;
+            const land = userBuild.landId;
+
+            // Палитры неба и светила по выбору пользователя
+            const palettes = {
+                sunset: { sky1: "#2e1065", sky2: "#9a3412", sky3: "#fbbf24", orb: "#fef08a", hills1: "#451a03", hills2: "#1c0a00" },
+                morning: { sky1: "#0284c7", sky2: "#38bdf8", sky3: "#fef9c3", orb: "#ffffff", hills1: "#0f766e", hills2: "#042f2e" },
+                night: { sky1: "#030712", sky2: "#1e1b4b", sky3: "#311042", orb: "#e9d5ff", hills1: "#1e1b4b", hills2: "#090d16" },
+                twilight: { sky1: "#0f172a", sky2: "#334155", sky3: "#64748b", orb: "#a7f3d0", hills1: "#1e293b", hills2: "#090d16" }
+            };
+            const pal = palettes[light] || palettes.sunset;
+
+            // Формы рельефа
+            let terrainPaths = '';
+            if (land === 'ocean') {
+                terrainPaths = `
+                    <path d="M0,185 Q180,175 360,185 T600,180 L600,260 L0,260 Z" fill="${pal.hills1}" opacity="0.75"/>
+                    <path d="M0,130 L190,155 L230,260 L0,260 Z" fill="${pal.hills2}"/>
+                    <line x1="200" y1="205" x2="520" y2="205" stroke="${pal.orb}" stroke-width="2" opacity="0.5"/>
+                    <line x1="250" y1="220" x2="470" y2="220" stroke="${pal.orb}" stroke-width="1.5" opacity="0.35"/>
+                `;
+            } else if (land === 'mountains') {
+                terrainPaths = `
+                    <polygon points="0,260 90,115 240,260" fill="${pal.hills1}" opacity="0.8"/>
+                    <polygon points="160,260 330,85 500,260" fill="${pal.hills2}"/>
+                    <polygon points="380,260 510,120 600,220 600,260" fill="${pal.hills1}"/>
+                    <path d="M0,215 Q150,195 300,215 T600,210 L600,260 L0,260 Z" fill="#ffffff" opacity="0.18"/>
+                `;
+            } else if (land === 'forest') {
+                terrainPaths = `
+                    <path d="M0,175 Q160,140 320,175 T600,160 L600,260 L0,260 Z" fill="${pal.hills1}"/>
+                    <path d="M0,205 Q250,185 600,210 L600,260 L0,260 Z" fill="${pal.hills2}"/>
+                    <ellipse cx="300" cy="235" rx="190" ry="22" fill="${pal.sky3}" opacity="0.35"/>
+                `;
+            } else {
+                terrainPaths = `
+                    <path d="M0,120 L140,125 L190,210 L410,210 L460,115 L600,120 L600,260 L0,260 Z" fill="${pal.hills2}"/>
+                    <ellipse cx="300" cy="230" rx="140" ry="18" fill="#34d399" opacity="0.45"/>
+                `;
+            }
+
+            // Аврора для ночного режима
+            const auroraSVG = light === 'night' ? `
+                <path d="M50,70 Q200,20 350,75 T570,50" fill="none" stroke="#34d399" stroke-width="18" opacity="0.35" filter="blur(8px)"/>
+                <path d="M80,95 Q240,45 400,95 T550,80" fill="none" stroke="#a855f7" stroke-width="14" opacity="0.3" filter="blur(8px)"/>
+            ` : '';
+
+            svg.innerHTML = `
+                <defs>
+                    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="${pal.sky1}"/>
+                        <stop offset="60%" stop-color="${pal.sky2}"/>
+                        <stop offset="100%" stop-color="${pal.sky3}"/>
+                    </linearGradient>
+                    <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="${pal.orb}" stop-opacity="0.95"/>
+                        <stop offset="45%" stop-color="${pal.orb}" stop-opacity="0.35"/>
+                        <stop offset="100%" stop-color="${pal.orb}" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <rect width="600" height="260" fill="url(#skyGrad)"/>
+                ${auroraSVG}
+                <circle cx="380" cy="115" r="78" fill="url(#orbGlow)">
+                    <animate attributeName="r" values="74;86;74" dur="6s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="380" cy="115" r="24" fill="${pal.orb}" opacity="0.9"/>
+                ${terrainPaths}
+                <!-- Силуэт арки/укрытия в центре -->
+                <g transform="translate(275, 152)">
+                    <rect x="8" y="18" width="34" height="26" rx="4" fill="#090d16" opacity="0.8"/>
+                    <circle cx="25" cy="31" r="6" fill="#fbbf24">
+                        <animate attributeName="opacity" values="0.6;1;0.6" dur="2.5s" repeatCount="indefinite"/>
+                    </circle>
+                </g>
+            `;
+        }
+
+        function formatBold(str) {
+            return str.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#fff;">$1</strong>');
+        }
+
+        function generateSanctuary() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            const res = document.getElementById('screen-result');
+            res.classList.remove('hidden');
+            res.classList.add('fade-in');
+
+            // Торжественный финальный эмбиент-аккорд
+            playWarmPad([196.00, 246.94, 293.66, 392.00, 493.88], 4.2);
+
+            renderPortalSVG();
+
+            // Координаты и уникальный титул
+            const lat = Math.floor(Math.random() * 40) + 45;
+            const lon = Math.floor(Math.random() * 60) + 15;
+            document.getElementById('res-coords').innerText = `ВНУТРЕННИЕ КООРДИНАТЫ: ${lat}° СВОБОДЫ • ${lon}° ТИШИНЫ`;
+
+            const fullTitle = `«${userBuild.archName} ${userBuild.adj}»`;
+            document.getElementById('res-title').innerText = fullTitle;
+
+            // Теги
+            const tagsBox = document.getElementById('res-tags');
+            tagsBox.innerHTML = '';
+            userBuild.tags.forEach(t => {
+                const span = document.createElement('span');
+                span.className = 'mini-tag';
+                span.innerText = t;
+                tagsBox.appendChild(span);
+            });
+
+            // 1. Сенсорный портрет (3 абзаца из выбранных слоёв)
+            document.getElementById('res-sensory').innerHTML = `
+                <p>${userBuild.sensory} ${userBuild.lightText}</p>
+                <p>${userBuild.shelterText}</p>
+                <p>${userBuild.airText}</p>
+            `;
+
