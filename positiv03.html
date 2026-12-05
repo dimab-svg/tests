@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Место и Предмет Силы</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #090d16;
+            --bg-2: #161f33;
+            --accent: #fbbf24;
+            --accent-glow: rgba(251, 191, 36, 0.45);
+            --text: #f8fafc;
+            --muted: #cbd5e1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 50% 30%, var(--bg-2), var(--bg-1) 80%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            transition: background 1.2s ease;
+            position: relative;
+        }
+
+        /* Живой холст с частицами */
+        #particle-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Кнопка звука */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .sound-toggle:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .app-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 600px;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 30px;
+            padding: 40px 34px;
+            box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.75), 0 0 40px -10px var(--accent-glow);
+            transition: box-shadow 0.8s ease, border-color 0.8s ease;
+        }
+
+        @media (max-width: 500px) {
+            .app-card { padding: 28px 20px; border-radius: 24px; }
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cormorant Garamond', serif;
+            line-height: 1.2;
+        }
+
+        .pill-tag {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .main-title {
+            font-size: 2.6rem;
+            margin-bottom: 14px;
+            color: #fff;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.02rem;
+            line-height: 1.65;
+            margin-bottom: 28px;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px 28px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #090d16;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            box-shadow: 0 12px 30px -6px var(--accent-glow);
+            transition: all 0.3s ease;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 18px 40px -6px var(--accent-glow);
+        }
+
+        /* Прогресс точек */
+        .dots-nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.18);
+            transition: all 0.4s ease;
+        }
+        .dot.active {
+            width: 28px;
+            border-radius: 10px;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+        }
+
+        .q-heading {
+            font-size: 1.85rem;
+            text-align: center;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        .q-sub {
+            text-align: center;
+            font-size: 0.92rem;
+            color: var(--muted);
+            margin-bottom: 26px;
+        }
+
+        /* Сетка выбора */
+        .choices-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 480px) {
+            .choices-grid { grid-template-columns: 1fr; }
+        }
+
+        .choice-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 20px 18px;
+            cursor: pointer;
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-card:hover {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px -8px rgba(0, 0, 0, 0.5);
+        }
+
+        .choice-icon {
+            font-size: 2.3rem;
+            margin-bottom: 4px;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));
+        }
+
+        .choice-title {
+            font-weight: 700;
+            font-size: 1.02rem;
+            color: #fff;
+        }
+
+        .choice-desc {
+            font-size: 0.84rem;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        /* ЭКРАН ТАКТИЛЬНОГО РИТУАЛА (УДЕРЖАНИЕ) */
+        .ritual-screen {
+            text-align: center;
+            padding: 20px 10px;
+        }
+
+        .hold-zone {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 30px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .hold-ring-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .hold-ring-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 6;
+        }
+
+        .hold-ring-progress {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            transition: stroke-dashoffset 0.05s linear;
+            filter: drop-shadow(0 0 8px var(--accent));
+        }
+
+        .core-orb {
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff, var(--accent), #4c1d95);
+            box-shadow: 0 0 35px var(--accent-glow);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.4rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .hold-zone.holding .core-orb {
+            transform: scale(1.12);
+            box-shadow: 0 0 70px var(--accent);
+        }
+
+        /* РЕЗУЛЬТАТ: МЕСТО И ПРЕДМЕТ СИЛЫ */
+        .artifact-showcase {
+            text-align: center;
+            margin-bottom: 26px;
+            position: relative;
+        }
+
+        .talisman-pedestal {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, var(--accent-glow) 50%, transparent 75%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4.2rem;
+            cursor: pointer;
+            animation: floatTalisman 3.5s ease-in-out infinite;
+            position: relative;
+        }
+
+        .talisman-pedestal:active {
+            transform: scale(0.92);
+        }
+
+        @keyframes floatTalisman {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .pulse-wave {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .pulse-wave.animate {
+            animation: waveOut 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes waveOut {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+
+        .sanctuary-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 22px;
+            padding: 22px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .sanctuary-card.talisman-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02));
+            border-color: var(--accent);
+        }
+
+        .card-header {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title {
+            font-size: 1.55rem;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .card-body {
+            font-size: 0.98rem;
+            line-height: 1.65;
+            color: #e2e8f0;
+        }
+
+        .affirmation-banner {
+            text-align: center;
+            padding: 18px;
+            border-radius: 18px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px dashed rgba(255, 255, 255, 0.25);
+            margin-bottom: 24px;
+        }
+
+        .affirmation-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.45rem;
+            font-style: italic;
+            color: #fff;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+        }
+        @media (max-width: 460px) {
+            .btn-row { flex-direction: column; }
+        }
+
+        .btn-outline {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: none;
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.15);
+            box-shadow: none;
+        }
+
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <button id="sound-btn" class="sound-toggle" onclick="toggleSound()">🔊 Звук включен</button>
+
+    <div class="app-card">
+
+        <!-- 1. СТАРТОВЫЙ ЭКРАН -->
+        <div id="screen-intro" class="fade-in" style="text-align: center;">
+            <div class="pill-tag">✦ Интерактивный ресурс-ритуал</div>
+            <h1 class="main-title">Твоё Место и Предмет Силы</h1>
+            <p class="subtitle">
+                У каждого человека есть невидимая точка опоры — пространство, где душа мгновенно восстанавливается, и артефакт, который пробуждает внутреннюю мощь. 
+                <br><br>
+                Сделай глубокий вдох, включи звук и позволь интуиции создать твой личный источник энергии.
+            </p>
+            <button class="btn-action" onclick="beginJourney()">Открыть портал</button>
+        </div>
+
+        <!-- 2. ЭКРАН ШАГОВ -->
+        <div id="screen-steps" class="hidden">
+            <div id="dots-container" class="dots-nav"></div>
+            <div id="step-content">
+                <h2 id="q-heading" class="q-heading"></h2>
+                <p id="q-sub" class="q-sub"></p>
+                <div id="choices-grid" class="choices-grid"></div>
+            </div>
+        </div>
+
+        <!-- 3. ЭКРАН ТАКТИЛЬНОЙ АКТИВАЦИИ (УДЕРЖАНИЕ) -->
+        <div id="screen-ritual" class="ritual-screen hidden">
+            <div class="pill-tag">Финальный шаг</div>
+            <h2 class="main-title" style="font-size: 2.1rem;">Пробуждение Артефакта</h2>
+            <p class="subtitle" style="margin-bottom: 10px;">
+                Нажми и удерживай светящуюся сферу пару секунд, чтобы наполнить свой Предмет Силы энергией выбранных стихий.
+            </p>
+
+            <div id="hold-zone" class="hold-zone">
+                <svg class="hold-ring-svg" viewBox="0 0 150 150">
+                    <circle class="hold-ring-bg" cx="75" cy="75" r="70"></circle>
+                    <circle id="hold-progress" class="hold-ring-progress" cx="75" cy="75" r="70"></circle>
+                </svg>
+                <div id="core-orb" class="core-orb">✨</div>
+            </div>
+
+            <p id="hold-status" style="font-size: 0.9rem; color: var(--accent); letter-spacing: 1px; text-transform: uppercase;">
+                Удерживай сферу...
+            </p>
+        </div>
+
+        <!-- 4. ЭКРАН РЕЗУЛЬТАТА -->
+        <div id="screen-result" class="hidden">
+            <div class="artifact-showcase">
+                <div class="pill-tag" id="res-mode-tag">Источник активирован</div>
+                <div class="talisman-pedestal" onclick="triggerEnergyPulse()" title="Нажми для импульса энергии">
+                    <div id="pulse-wave" class="pulse-wave"></div>
+                    <span id="res-icon">☀️</span>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--muted);">↑ Нажми на талисман, чтобы получить волну энергии ↑</p>
+            </div>
+
+            <!-- Карточка Места Силы -->
+            <div class="sanctuary-card">
+                <div class="card-header">🏞 Твоё Место Силы</div>
+                <h3 id="res-place-title" class="card-title"></h3>
+                <p id="res-place-desc" class="card-body"></p>
+            </div>
+
+            <!-- Карточка Предмета Силы -->
+            <div class="sanctuary-card talisman-box">
+                <div class="card-header">🔮 Твой Предмет Силы (Личный талисман)</div>
+                <h3 id="res-item-title" class="card-title"></h3>
+                <p id="res-item-desc" class="card-body"></p>
+            </div>
+
+            <!-- Мантра-якорь -->
+            <div class="affirmation-banner">
+                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 6px;">Фраза-пароль для мгновенного включения ресурса:</div>
+                <div id="res-mantra" class="affirmation-text"></div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn-action" onclick="triggerEnergyPulse()">⚡ Вдохнуть силу артефакта</button>
+                <button class="btn-action btn-outline" onclick="restartJourney()">Собрать заново</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ==========================================
+           1. ЗВУКОВОЙ ДВИЖОК (Web Audio API Синтезатор)
+           ========================================== */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').innerText = soundEnabled ? '🔊 Звук включен' : '🔇 Без звука';
+        }
+
+        // Проигрывание мягкого гармонического аккорда (эффект ханга/арфы)
+        function playChime(freqs = [440, 554.37, 659.25], duration = 1.8) {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+
+            freqs.forEach((f, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = idx === 0 ? 'sine' : 'triangle';
+                osc.frequency.setValueAtTime(f, now + idx * 0.06);
+
+                gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+                gain.gain.exponentialRampToValueAtTime(0.12 / freqs.length, now + idx * 0.06 + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now + idx * 0.06);
+                osc.stop(now + idx * 0.06 + duration);
+            });
+        }
+
+        /* ==========================================
+           2. ДВИЖОК ЖИВЫХ ЧАСТИЦ НА ФОНЕ (Canvas)
+           ========================================== */
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let particleColor = '251, 191, 36'; // RGB
+        let particleSpeedMultiplier = 1;
+        let attractToCenter = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.vx = (Math.random() - 0.5) * 0.7;
+                this.vy = (Math.random() - 0.5) * 0.7 - 0.3;
+                this.alpha = Math.random() * 0.65 + 0.15;
+            }
+            update() {
+                if (attractToCenter) {
+                    const cx = canvas.width / 2;
+                    const cy = canvas.height / 2;
+                    this.x += (cx - this.x) * 0.06;
+                    this.y += (cy - this.y) * 0.06;
+                    if (Math.hypot(cx - this.x, cy - this.y) < 20) {
+                        this.reset();
+                    }
+                } else {
+                    this.x += this.vx * particleSpeedMultiplier;
+                    this.y += this.vy * particleSpeedMultiplier;
+                    if (this.y < 0) this.y = canvas.height;
+                    if (this.y > canvas.height) this.y = 0;
+                    if (this.x < 0) this.x = canvas.width;
+                    if (this.x > canvas.width) this.x = 0;
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${particleColor}, ${this.alpha})`;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = `rgba(${particleColor}, 0.8)`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 65; i++) particles.push(new Particle());
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        function setAtmosphere(bg1, bg2, accentHex, rgbParticles, speed = 1) {
+            document.documentElement.style.setProperty('--bg-1', bg1);
+            document.documentElement.style.setProperty('--bg-2', bg2);
+            document.documentElement.style.setProperty('--accent', accentHex);
+            document.documentElement.style.setProperty('--accent-glow', `rgba(${rgbParticles}, 0.45)`);
+            particleColor = rgbParticles;
+            particleSpeedMultiplier = speed;
+        }
+
+        /* ==========================================
+           3. СЦЕНАРИЙ И БАЗА АРТЕФАКТОВ
+           ========================================== */
+        const stepsData = [
+            {
+                heading: "Чего твоя душа просит прямо сейчас?",
+                sub: "Выбери состояние, которое станет фундаментом твоего Места Силы.",
+                choices: [
+                    {
+                        icon: "🔥",
+                        title: "Прилив сил и кураж",
+                        desc: "Сбросить усталость, почувствовать драйв, вкус к жизни и мощный энтузиазм.",
+                        mode: "vitality",
+                        chord: [392.00, 493.88, 587.33, 783.99], // G major bright
+                        theme: ["#1a0b0e", "#451a03", "#fbbf24", "251, 191, 36", 2.2]
+                    },
+                    {
+                        icon: "🌿",
+                        title: "Глубокий покой и безопасность",
+                        desc: "Выдохнуть тревогу, замедлиться и оказаться там, где никто ничего от тебя не требует.",
+                        mode: "calm",
+                        chord: [261.63, 329.63, 392.00, 493.88], // C major7 warm
+                        theme: ["#041a14", "#064e3b", "#34d399", "52, 211, 153", 0.6]
+                    },
+                    {
+                        icon: "🌌",
+                        title: "Вдохновение и ясность",
+                        desc: "Подняться над суетой, увидеть красивую перспективу и поймать свежую волну идей.",
+                        mode: "inspiration",
+                        chord: [329.63, 440.00, 554.37, 659.25], // A major ethereal
+                        theme: ["#0f0728", "#2e1065", "#c084fc", "192, 132, 252", 1.2]
+                    },
+                    {
+                        icon: "🏔",
+                        title: "Несокрушимая опора",
+                        desc: "Вернуть себе уверенность, внутренний стержень и ощущение «я со всем справлюсь».",
+                        mode: "strength",
+                        chord: [293.66, 440.00, 587.33, 739.99], // D major noble
+                        theme: ["#0c192c", "#1e3a5f", "#38bdf8", "56, 189, 248", 1.0]
+                    }
+                ]
+            },
+            {
+                heading: "Какой ландшафт откликается тебе сегодня?",
+                sub: "Представь, что ты делаешь шаг через портал. Где ты оказываешься?",
+                choices: [
+                    {
+                        icon: "🌊",
+                        title: "Утёс над бирюзовым океаном",
+                        desc: "Бесконечный горизонт, тёплый солёный ветер в лицо и крики чаек на рассвете.",
+                        placeKey: "ocean",
+                        chord: [349.23, 440.00, 523.25, 698.46]
+                    },
+                    {
+                        icon: "🏡",
+                        title: "Секретная оранжерея в горах",
+                        desc: "Стеклянный купол среди сосен, потрескивание камина, запах хвои и редких цветов.",
+                        placeKey: "sanctuary",
+                        chord: [293.66, 369.99, 440.00, 554.37]
+                    },
+                    {
+                        icon: "🌠",
+                        title: "Обсерватория над облаками",
+                        desc: "Хрустальная башня выше туч, где звёзды кажутся такими близкими, что их можно трогать.",
+                        placeKey: "observatory",
+                        chord: [440.00, 554.37, 659.25, 880.00]
+                    },
+                    {
+                        icon: "⛩",
+                        title: "Древний сад солнечных камней",
+                        desc: "Вековые деревья с золотой листвой, тёплый мрамор и журчание живого родника.",
+                        placeKey: "garden",
+                        chord: [329.63, 415.30, 493.88, 659.25]
+                    }
+                ]
+            },
+            {
+                heading: "Какая природная стихия наполнит это место?",
+                sub: "Она задаст атмосферу и подарит твоему телу нужное ощущение.",
+                choices: [
+                    {
+                        icon: "☀️",
+                        title: "Поток жидкого золота",
+                        desc: "Ласковое полуденное солнце, которое прогревает каждую клеточку тела и прогоняет холод.",
+                        elementFlavor: "залито живым золотым светом, который мгновенно растворяет любую усталость в плечах и наполняет грудь солнечным теплом",
+                        chord: [523.25, 659.25, 783.99]
+                    },
+                    {
+                        icon: "⚡",
+                        title: "Тёплый грозовой воздух",
+                        desc: "Аромат озона и свежести перед летней грозой, от которого хочется глубоко дышать и действовать.",
+                        elementFlavor: "наполнено пьянящим воздухом свободы и озона, от каждого вдоха которого по телу пробегает бодрящий ток предвкушения",
+                        chord: [440.00, 587.33, 698.46]
+                    },
+                    {
+                        icon: "🌧",
+                        title: "Бархатный летний ливень",
+                        desc: "Уютный шум тёплого дождя снаружи, который смывает все тревоги и оставляет полный покой.",
+                        elementFlavor: "окутано убаюкивающим шелестом тёплого дождя, который надёжно отрезает тебя от внешнего мира и смывает всю суету",
+                        chord: [349.23, 440.00, 523.25]
+                    },
+                    {
+                        icon: "✨",
+                        title: "Сияние северной зари",
+                        desc: "Магическое переливчатое свечение в небе, создающее ощущение чуда и вневременья.",
+                        elementFlavor: "озарено мягким изумрудно-золотым сиянием, в котором время останавливается, а мысли становятся чистыми и прозрачными",
+                        chord: [493.88, 659.25, 830.61]
+                    }
+                ]
+            },
+            {
+                heading: "Выбери свой Предмет Силы",
+                sub: "Этот артефакт ждёт тебя в центре твоего Места Силы. Возьми его в руки.",
+                choices: [
+                    {
+                        icon: "☀️",
+                        title: "Амулет Солнечного Янтаря",
+                        desc: "Тёплый камень, внутри которого никогда не гаснет живая искра огня.",
+                        itemKey: "amulet",
+                        chord: [523.25, 659.25, 783.99, 1046.50]
+                    },
+                    {
+                        icon: "🧭",
+                        title: "Звёздный Астролябиум",
+                        desc: "Древний золотой компас, стрелка которого всегда указывает на твою истинную цель.",
+                        itemKey: "compass",
+                        chord: [392.00, 493.88, 587.33, 783.99]
+                    },
+                    {
+                        icon: "🗝",
+                        title: "Серебряный Ключ Тишины",
+                        desc: "Отпирает внутреннюю комнату абсолютного покоя и закрывает двери перед любой тревогой.",
+                        itemKey: "key",
+                        chord: [349.23, 440.00, 523.25, 698.46]
+                    },
+                    {
+                        icon: "🧪",
+                        title: "Фиал Живой Росы",
+                        desc: "Хрустальный сосуд со светящимся эликсиром, один взгляд на который возвращает вкус к жизни.",
+                        itemKey: "elixir",
+                        chord: [440.00, 554.37, 659.25, 880.00]
+                    }
+                ]
+            }
+        ];
+
+        // Описания Мест Силы
+        const placesDB = {
+            ocean: {
+                title: "Мыс Бесконечного Горизонта",
+                base: "Твоя точка перезагрузки — высокий солнечный утёс над бескрайним океаном. Это пространство абсолютной свободы, где никакие стены и чужие ожидания не могут тебя ограничить."
+            },
+            sanctuary: {
+                title: "Заповедная Оранжерея в Облаках",
+                base: "Твоё убежище — уютный стеклянный павильон, спрятанный в вековых горах. Здесь горит живой огонь, пахнет хвоей и травами, а мир снаружи не имеет над тобой никакой власти."
+            },
+            observatory: {
+                title: "Хрустальная Башня Звездочёта",
+                base: "Твоё место силы находится выше облаков, куда не долетает земной шум. Отсюда любая жизненная проблема кажется маленькой и решаемой, а перед глазами открывается масштаб твоих настоящих возможностей."
+            },
+            garden: {
+                title: "Древний Сад Живого Камня",
+                base: "Твой источник энергии — залитый светом заповедный сад с вековыми деревьями и чистейшим родником. Это место глубокого заземления, где тело мгновенно вспоминает свою природную мощь."
+            }
+        };
+
+        // Описания Предметов Силы
+        const itemsDB = {
+            amulet: {
+                icon: "☀️",
+                title: "Талисман Неугасимого Янтаря",
+                desc: "Этот артефакт — твой личный аккумулятор жизненного драйва и тепла. Он напоминает: внутри тебя есть источник огня, который не зависит от погоды или чужого настроения. Когда почувствуешь спад сил — мысленно сожми этот тёплый светящийся камень в ладони и почувствуй, как от него по рукам разливается горячая волна бодрости."
+            },
+            compass: {
+                icon: "🧭",
+                title: "Золотой Компас Интуиции",
+                desc: "Твой предмет силы убирает сомнения и информационный шум. Он символизирует твоё право идти своим путём и выбирать то, что зажигает именно тебя. В любой запутанной ситуации представь этот тяжёлый золотой компас в руке — его стрелка всегда показывает туда, где есть твоя радость и живой интерес."
+            },
+            key: {
+                icon: "🗝",
+                title: "Серебряный Ключ Неприкосновенности",
+                desc: "Этот артефакт даёт тебе абсолютную психологическую защиту и чувство дома. У тебя всегда есть право закрыть дверь перед чужими тревогами, спешкой и давлением. Просто представь, как поворачиваешь этот холодный благородный ключ — и вокруг тебя возникает непробиваемый купол тишины и безопасности."
+            },
+            elixir: {
+                icon: "🧪",
+                title: "Хрустальный Фиал Утреннего Света",
+                desc: "Твой предмет силы отвечает за обновление, лёгкость и вдохновение. Он напоминает, что каждый день можно начать с чистого листа, сбросив груз вчерашних забот. Когда захочется свежести и куража — представь в руках этот сияющий сосуд, который мгновенно промывает мысли и возвращает азарт."
+            }
+        };
+
+        const mantrasDB = {
+            vitality: "«Во мне достаточно огня и сил, чтобы превратить этот день в увлекательную игру».",
+            calm: "«Я в полной безопасности. Мне не нужно никуда бежать — мир подождёт, пока я дышу».",
+            inspiration: "«Моё сознание чисто и свободно. Я вижу красоту и возможности на каждом шагу».",
+            strength: "«Моя опора — внутри меня. Я спокойно и уверенно прохожу через любые перемены»."
+        };
+
+        let currentStep = 0;
+        let state = {
+            mode: "vitality",
+            placeKey: "ocean",
+            elementFlavor: "",
+            itemKey: "amulet"
+        };
+
+        function beginJourney() {
+            initAudio();
+            playChime([392, 523.25, 659.25, 783.99], 2.2);
+            currentStep = 0;
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-steps').classList.remove('hidden');
+            renderCurrentStep();
+        }
+
+        function renderCurrentStep() {
+            const stepObj = stepsData[currentStep];
+            const box = document.getElementById('step-content');
+            box.classList.remove('fade-in');
+            void box.offsetWidth;
+            box.classList.add('fade-in');
+
+            // Точки навигации
+            const dotsBox = document.getElementById('dots-container');
+            dotsBox.innerHTML = '';
+            stepsData.forEach((_, idx) => {
+                const d = document.createElement('div');
+                d.className = 'dot' + (idx === currentStep ? ' active' : '');
+                dotsBox.appendChild(d);
+            });
+
+            document.getElementById('q-heading').innerText = stepObj.heading;
+            document.getElementById('q-sub').innerText = stepObj.sub;
+
+            const grid = document.getElementById('choices-grid');
+            grid.innerHTML = '';
+
+            stepObj.choices.forEach(ch => {
+                const card = document.createElement('div');
+                card.className = 'choice-card';
+                card.innerHTML = `
+                    <div class="choice-icon">${ch.icon}</div>
+                    <div class="choice-title">${ch.title}</div>
+                    <div class="choice-desc">${ch.desc}</div>
+                `;
+                card.onclick = () => selectChoice(ch);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectChoice(ch) {
+            if (ch.chord) playChime(ch.chord, 1.8);
+            if (ch.theme) {
+                setAtmosphere(ch.theme[0], ch.theme[1], ch.theme[2], ch.theme[3], ch.theme[4]);
+            }
+
+            if (ch.mode) state.mode = ch.mode;
+            if (ch.placeKey) state.placeKey = ch.placeKey;
+            if (ch.elementFlavor) state.elementFlavor = ch.elementFlavor;
+            if (ch.itemKey) state.itemKey = ch.itemKey;
+
+            currentStep++;
+            if (currentStep < stepsData.length) {
+                renderCurrentStep();
+            } else {
+                setupRitualScreen();
+            }
+        }
+
+        /* ==========================================
+           4. ЛОГИКА ТАКТИЛЬНОГО УДЕРЖАНИЯ (РИТУАЛ)
+           ========================================== */
+        let holdInterval = null;
+        let holdProgress = 0;
+
+        function setupRitualScreen() {
+            document.getElementById('screen-steps').classList.add('hidden');
+            const ritual = document.getElementById('screen-ritual');
+            ritual.classList.remove('hidden');
+            ritual.classList.add('fade-in');
+
+            const itemIcon = itemsDB[state.itemKey].icon;
+            document.getElementById('core-orb').innerText = itemIcon;
+
+            holdProgress = 0;
+            updateRing(0);
+
+            const zone = document.getElementById('hold-zone');
+            zone.onmousedown = startHold;
+            zone.onmouseup = stopHold;
+            zone.onmouseleave = stopHold;
+            zone.ontouchstart = (e) => { e.preventDefault(); startHold(); };
+            zone.ontouchend = stopHold;
+        }
+
+        function startHold() {
+            if (holdProgress >= 100) return;
+            document.getElementById('hold-zone').classList.add('holding');
+            document.getElementById('hold-status').innerText = "Наполняем артефакт энергией...";
+            attractToCenter = true;
+
+            playChime([261.63, 392.00, 523.25], 2.5);
+
+            clearInterval(holdInterval);
+            holdInterval = setInterval(() => {
+                holdProgress += 3.5;
+                updateRing(holdProgress);
+
+                if (holdProgress >= 100) {
+                    clearInterval(holdInterval);
+                    attractToCenter = false;
+                    completeRitual();
+                }
+            }, 50);
+        }
+
+        function stopHold() {
+            if (holdProgress >= 100) return;
+            document.getElementById('hold-zone').classList.remove('holding');
+            attractToCenter = false;
+            clearInterval(holdInterval);
+            document.getElementById('hold-status').innerText = "Удерживай сферу ещё чуть-чуть...";
+        }
+
+        function updateRing(pct) {
+            const offset = 440 - (440 * Math.min(pct, 100)) / 100;
+            document.getElementById('hold-progress').style.strokeDashoffset = offset;
+        }
+
+        function completeRitual() {
+            // Торжественный финальный аккорд пробуждения
+            playChime([523.25, 659.25, 783.99, 1046.50, 1318.51], 3.0);
+
+            document.getElementById('screen-ritual').classList.add('hidden');
+            const res = document.getElementById('screen-result');
+            res.classList.remove('hidden');
+            res.classList.add('fade-in');
+
+            const place = placesDB[state.placeKey];
+            const item = itemsDB[state.itemKey];
+
+            document.getElementById('res-icon').innerText = item.icon;
+            document.getElementById('res-place-title').innerText = `«${place.title}»`;
+            document.getElementById('res-place-desc').innerText = `${place.base} Всё это пространство ${state.elementFlavor}. Сюда можно мысленно вернуться на 30 секунд в любой момент дня, чтобы мгновенно восстановить баланс.`;
+
+            document.getElementById('res-item-title').innerText = `«${item.title}»`;
+            document.getElementById('res-item-desc').innerText = item.desc;
+
+            document.getElementById('res-mantra').innerText = mantrasDB[state.mode];
+        }
+
+        function triggerEnergyPulse() {
+            playChime([523.25, 659.25, 783.99, 1046.50], 2.2);
+            const wave = document.getElementById('pulse-wave');
+            wave.classList.remove('animate');
+            void wave.offsetWidth;
+            wave.classList.add('animate');
+
+            // Временное ускорение частиц для визуального кайфа
+            const oldSpeed = particleSpeedMultiplier;
+            particleSpeedMultiplier = 4.5;
+            setTimeout(() => { particleSpeedMultiplier = oldSpeed; }, 900);
+        }
+
+        function restartJourney() {
+            setAtmosphere("#090d16", "#161f33", "#fbbf24", "251, 191, 36", 1);
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-intro').classList.remove('hidden');
+            document.getElementById('screen-intro').classList.add('fade-in');
+        }
+    </script>
+</body>
+</html>
