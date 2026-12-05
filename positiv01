@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Твоя невидимая магия</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #1a1b2f 0%, #2d2342 50%, #1f2937 100%);
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --card-border: rgba(255, 255, 255, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --accent: #fbbf24;
+            --accent-glow: rgba(251, 191, 36, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Атмосферные свечения на фоне */
+        .ambient-light {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            z-index: 0;
+            opacity: 0.5;
+            animation: float 12s infinite ease-in-out alternate;
+        }
+        .light-1 {
+            width: 350px;
+            height: 350px;
+            background: #f59e0b;
+            top: -10%;
+            left: -10%;
+        }
+        .light-2 {
+            width: 400px;
+            height: 400px;
+            background: #8b5cf6;
+            bottom: -15%;
+            right: -10%;
+            animation-delay: -5s;
+        }
+        .light-3 {
+            width: 250px;
+            height: 250px;
+            background: #ec4899;
+            top: 40%;
+            left: 60%;
+            opacity: 0.25;
+            animation-delay: -8s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 40px) scale(1.1); }
+        }
+
+        /* Основной контейнер (Glassmorphism) */
+        .quiz-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 580px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 40px 35px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s ease;
+        }
+
+        @media (max-width: 480px) {
+            .quiz-container {
+                padding: 28px 20px;
+                border-radius: 22px;
+            }
+        }
+
+        /* Типографика */
+        h1, h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 16px;
+            background: linear-gradient(to right, #fff, #fde68a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        /* Кнопки */
+        .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 16px 28px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px var(--accent-glow);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(251, 191, 36, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Прогресс-бар */
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #fde68a, #f59e0b);
+            width: 25%;
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Вопросы и ответы */
+        .question-text {
+            font-size: 1.65rem;
+            margin-bottom: 24px;
+            color: #fff;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            text-align: left;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            color: var(--text-main);
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            line-height: 1.45;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(253, 230, 138, 0.5);
+            transform: translateX(4px);
+        }
+
+        .option-btn:active {
+            transform: scale(0.99);
+        }
+
+        /* Экран загрузки */
+        .loader-screen {
+            text-align: center;
+            padding: 40px 10px;
+        }
+
+        .magic-orb {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 28px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fde68a, #f59e0b, #7c3aed);
+            box-shadow: 0 0 40px #f59e0b;
+            animation: pulseOrb 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseOrb {
+            0%, 100% { transform: scale(0.95); box-shadow: 0 0 30px rgba(245, 158, 11, 0.4); }
+            50% { transform: scale(1.1); box-shadow: 0 0 60px rgba(245, 158, 11, 0.8); }
+        }
+
+        .loader-text {
+            font-size: 1.2rem;
+            color: #fde68a;
+            min-height: 30px;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Экран результата */
+        .result-badge {
+            font-size: 3.2rem;
+            text-align: center;
+            margin-bottom: 10px;
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .result-label {
+            text-align: center;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
+
+        .result-title {
+            font-size: 2.3rem;
+            text-align: center;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .superpower-pill {
+            display: inline-block;
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #fde68a;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        .result-desc {
+            font-size: 1.05rem;
+            line-height: 1.65;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .gift-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+            border-left: 3px solid #fbbf24;
+            padding: 18px 20px;
+            border-radius: 0 16px 16px 0;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .gift-title {
+            font-weight: 700;
+            color: #fde68a;
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+        }
+
+        .gift-text {
+            font-size: 0.98rem;
+            line-height: 1.5;
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: none;
+        }
+
+        /* Анимации переходов */
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Атмосферный фон -->
+    <div class="ambient-light light-1"></div>
+    <div class="ambient-light light-2"></div>
+    <div class="ambient-light light-3"></div>
+
+    <div class="quiz-container">
+        
+        <!-- 1. Стартовый экран -->
+        <div id="start-screen" class="fade-in">
+            <div style="text-align: center; font-size: 2.8rem; margin-bottom: 10px;">✨</div>
+            <h1 class="title">Твоя невидимая магия</h1>
+            <p class="subtitle">
+                Мы редко замечаем, за что именно людям так хорошо рядом с нами. 
+                Ответь на 4 вопроса, опираясь только на свои ощущения, и узнай, какое тепло ты приносишь в этот мир.
+            </p>
+            <button class="btn-primary" onclick="startQuiz()">Узнать свою магию</button>
+        </div>
+
+        <!-- 2. Экран вопросов -->
+        <div id="question-screen" class="hidden">
+            <div class="progress-header">
+                <span id="question-counter">Вопрос 1 из 4</span>
+                <span>Интуитивный выбор</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progress-fill" class="progress-bar-fill"></div>
+            </div>
+
+            <div id="question-content">
+                <h2 id="question-text" class="question-text"></h2>
+                <div id="options-container" class="options-list"></div>
+            </div>
+        </div>
+
+        <!-- 3. Экран загрузки -->
+        <div id="loader-screen" class="loader-screen hidden">
+            <div class="magic-orb"></div>
+            <p id="loader-text" class="loader-text">Прислушиваемся к твоим ответам...</p>
+        </div>
+
+        <!-- 4. Экран результата -->
+        <div id="result-screen" class="hidden" style="text-align: center;">
+            <div id="res-icon" class="result-badge">🌿</div>
+            <div class="result-label">Твой внутренний образ</div>
+            <h2 id="res-title" class="result-title"></h2>
+            <div id="res-superpower" class="superpower-pill"></div>
+            
+            <p id="res-desc" class="result-desc"></p>
+            
+            <div class="gift-box">
+                <div class="gift-title">✨ Твой скрытый подарок миру:</div>
+                <div id="res-gift" class="gift-text"></div>
+            </div>
+
+            <button class="btn-primary btn-secondary" onclick="restartQuiz()">Пройти ещё раз</button>
+        </div>
+
+    </div>
+
+    <script>
+        // База вопросов (с весами для избежания ничьей)
+        const questions = [
+            {
+                text: "Выбери момент, в котором тебе сейчас хотелось бы оказаться:",
+                weight: 1.1, // Чуть больший вес для первого впечатления
+                options: [
+                    { text: "🌅 Раннее тихое утро, когда весь город ещё спит, а солнце только коснулось штор.", type: "A" },
+                    { text: "🔥 Вечер у костра с близкими людьми, когда можно просто молчать и смотреть на огонь.", type: "B" },
+                    { text: "⚡ Внезапное путешествие без плана с любимым плейлистом в наушниках.", type: "C" },
+                    { text: "🌲 Тихая прогулка по старому туманному лесу или ночному парку.", type: "D" }
+                ]
+            },
+            {
+                text: "Ты находишь в кармане старого пальто забытую вещь. Что вызовет у тебя самую теплую улыбку?",
+                weight: 1.0,
+                options: [
+                    { text: "🎫 Билет из очень спокойного и счастливого дня несколько лет назад.", type: "A" },
+                    { text: "💌 Сложенная записка со смешным рисунком от близкого человека.", type: "B" },
+                    { text: "💸 Забытая крупная купюра — обожаю приятные сюрпризы судьбы!", type: "C" },
+                    { text: "🐚 Красивый гладкий камушек или ракушка, привезенная из особенного места.", type: "D" }
+                ]
+            },
+            {
+                text: "Какая фраза, сказанная искренне, тронула бы тебя сильнее всего?",
+                weight: 1.2, // Главный эмоциональный вопрос
+                options: [
+                    { text: "«Рядом с тобой мысли встают на место и уходит вся тревога».", type: "A" },
+                    { text: "«С тобой я чувствую себя как дома — в полной безопасности».", type: "B" },
+                    { text: "«Ты вдохновляешь меня на то, о чем я раньше даже боялся мечтать».", type: "C" },
+                    { text: "«Ты понимаешь меня без слов и видишь то, что не замечают другие».", type: "D" }
+                ]
+            },
+            {
+                text: "Закрой на секунду глаза и выбери звук, который приносит тебе мгновенное удовольствие:",
+                weight: 1.0,
+                options: [
+                    { text: "📖 Неспешное шуршание книжных страниц в тихой комнате.", type: "A" },
+                    { text: "🐈 Мягкое, уютное мурлыканье кота и шум дождя за окном.", type: "B" },
+                    { text: "🎶 Первые аккорды песни, от которой по коже бегут мурашки.", type: "C" },
+                    { text: "🌊 Глубокий шум ночного прибоя и шелест гальки на берегу.", type: "D" }
+                ]
+            }
+        ];
+
+        // База результатов
+        const results = {
+            A: {
+                icon: "🌅",
+                title: "«Утренний свет сквозь жалюзи»",
+                superpower: "Суперсила: Тихое вдохновение и ясность",
+                desc: "Ты — тот самый человек, присутствие которого снимает лишний шум и суету. Люди подсознательно тянутся к тебе, когда мир вокруг становится слишком громким. В тебе есть редкая способность наводить порядок в хаосе — не давлением, а спокойной, светлой уверенностью.",
+                gift: "Ты делаешь жизнь вокруг чуточку более осмысленной, гармоничной и чистой, даже когда просто пьешь чай рядом."
+            },
+            B: {
+                icon: "☕",
+                title: "«Аромат кофе в дождливый день»",
+                superpower: "Суперсила: Эмоциональное убежище",
+                desc: "Твоя энергия ощущается как возвращение домой после долгой дороги. У тебя есть редкий дар создавать вокруг себя пространство, где людям не нужно защищаться, носить маски или казаться лучше, чем они есть. Твое участие и душевное тепло согревают даже в самые пасмурные дни.",
+                gift: "Ты даешь людям редкое и бесценное чувство: они любимы, важны и приняты ровно такими, какие они есть."
+            },
+            C: {
+                icon: "✨",
+                title: "«Искры бенгальского огня»",
+                superpower: "Суперсила: Вкус к жизни и пробуждение азарта",
+                desc: "Ты обладаешь талантом замечать магию и возможности там, где другие видят только серую рутину. Твой живой ум и искренняя улыбка способны зажечь даже тех, кто давно устал. Ты напоминаешь этому миру, что взрослая жизнь — это не только обязанности, но и захватывающее приключение.",
+                gift: "Ты возвращаешь людям способность искренне удивляться, смеяться и верить в то, что лучшее — впереди."
+            },
+            D: {
+                icon: "🌌",
+                title: "«Шёпот ночного леса»",
+                superpower: "Суперсила: Тонкая интуиция и глубина",
+                desc: "Ты чувствуешь этот мир тоньше и глубже, чем показывает большинство. Окружающие часто удивляются твоей проницательности: ты умеешь читать между строк и можешь поддержать человека одним точным взглядом или вовремя сказанной фразой. В тебе есть притягательная загадка и внутренняя свобода.",
+                gift: "Ты помогаешь другим людям остановиться, заглянуть внутрь себя и услышать их собственный внутренний голос."
+            }
+        };
+
+        let currentQuestion = 0;
+        let scores = { A: 0, B: 0, C: 0, D: 0 };
+
+        const startScreen = document.getElementById('start-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const loaderScreen = document.getElementById('loader-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        function startQuiz() {
+            currentQuestion = 0;
+            scores = { A: 0, B: 0, C: 0, D: 0 };
+            startScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            const contentBox = document.getElementById('question-content');
+            
+            // Перезапуск анимации появления
+            contentBox.classList.remove('fade-in');
+            void contentBox.offsetWidth; // trigger reflow
+            contentBox.classList.add('fade-in');
+
+            document.getElementById('question-counter').innerText = `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+            document.getElementById('progress-fill').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.text;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt.text;
+                btn.onclick = () => selectOption(opt.type, q.weight);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(type, weight) {
+            scores[type] += weight;
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                renderQuestion();
+            } else {
+                showLoader();
+            }
+        }
+
+        function showLoader() {
+            questionScreen.classList.add('hidden');
+            loaderScreen.classList.remove('hidden');
+            loaderScreen.classList.add('fade-in');
+
+            const loaderText = document.getElementById('loader-text');
+            const phrases = [
+                "Прислушиваемся к твоим ответам...",
+                "Собираем оттенки твоего тепла...",
+                "Находим твою главную суперсилу..."
+            ];
+
+            let step = 0;
+            loaderText.innerText = phrases[0];
+
+            const interval = setInterval(() => {
+                step++;
+                if (step < phrases.length) {
+                    loaderText.style.opacity = 0;
+                    setTimeout(() => {
+                        loaderText.innerText = phrases[step];
+                        loaderText.style.opacity = 1;
+                    }, 250);
+                } else {
+                    clearInterval(interval);
+                    showResult();
+                }
+            }, 1100);
+        }
+
+        function showResult() {
+            loaderScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('fade-in');
+
+            // Находим тип с максимальным баллом
+            let winnerType = 'A';
+            let maxScore = -1;
+            for (const [type, score] of Object.entries(scores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    winnerType = type;
+                }
+            }
+
+            const res = results[winnerType];
+            document.getElementById('res-icon').innerText = res.icon;
+            document.getElementById('res-title').innerText = res.title;
+            document.getElementById('res-superpower').innerText = res.superpower;
+            document.getElementById('res-desc').innerText = res.desc;
+            document.getElementById('res-gift').innerText = res.gift;
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            startScreen.classList.add('fade-in');
+        }
+    </script>
+</body>
+</html>
