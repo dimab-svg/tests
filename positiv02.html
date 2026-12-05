@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Психометрический портрет: Твой скрытый код</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --card-bg: rgba(20, 27, 45, 0.75);
+            --card-border: rgba(255, 255, 255, 0.12);
+            --accent: #f59e0b;
+            --accent-2: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 10% 10%, rgba(139, 92, 246, 0.25) 0px, transparent 50%),
+                radial-gradient(at 90% 90%, rgba(245, 158, 11, 0.2) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(14, 165, 233, 0.12) 0px, transparent 60%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 40px 36px;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width: 520px) {
+            .container { padding: 28px 20px; border-radius: 22px; }
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cormorant Garamond', serif;
+            line-height: 1.2;
+        }
+
+        .badge-top {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 30px;
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #c4b5fd;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .title {
+            font-size: 2.6rem;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #ffffff 0%, #fde68a 50%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.65;
+            margin-bottom: 30px;
+        }
+
+        .features-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .feature-chip {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            background: rgba(255,255,255,0.05);
+            padding: 8px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 17px 28px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 25px -6px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 35px -6px rgba(245, 158, 11, 0.6);
+        }
+
+        /* Прогресс */
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .progress-track {
+            height: 5px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px;
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #f59e0b);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .q-title {
+            font-size: 1.7rem;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .q-hint {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        /* Варианты ответов: Стандартный список */
+        .options-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .opt-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 16px 20px;
+            border-radius: 16px;
+            color: var(--text-main);
+            text-align: left;
+            font-size: 0.98rem;
+            line-height: 1.45;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .opt-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(253, 230, 138, 0.5);
+            transform: translateX(5px);
+        }
+
+        .opt-emoji {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        /* Варианты ответов: Сетка 2х2 для визуальных вопросов */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 460px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+
+        .grid-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 22px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .grid-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #fde68a;
+            transform: translateY(-4px);
+        }
+
+        .color-orb {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            margin-bottom: 6px;
+            box-shadow: 0 0 25px rgba(255,255,255,0.2);
+        }
+
+        /* Экран генерации */
+        .analyzer-box {
+            text-align: center;
+            padding: 40px 10px;
+        }
+
+        .scanner-ring {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: #fde68a;
+            border-right-color: #8b5cf6;
+            margin: 0 auto 24px;
+            animation: spin 1.2s linear infinite;
+            position: relative;
+        }
+
+        .scanner-ring::after {
+            content: '✦';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8rem;
+            color: #fde68a;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .log-list {
+            text-align: left;
+            max-width: 360px;
+            margin: 20px auto 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .log-item {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.4s ease;
+        }
+        .log-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+            color: #e2e8f0;
+        }
+        .log-item span { color: #fde68a; margin-right: 8px; }
+
+        /* РЕЗУЛЬТАТ */
+        .res-header {
+            text-align: center;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 26px;
+        }
+
+        .archetype-code {
+            font-size: 0.78rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #c4b5fd;
+            margin-bottom: 8px;
+        }
+
+        .archetype-title {
+            font-size: 2.3rem;
+            color: #fff;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #fff, #fde68a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .archetype-tagline {
+            font-size: 1rem;
+            color: #cbd5e1;
+            font-style: italic;
+        }
+
+        /* Шкалы процентов */
+        .bars-section {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .bars-title {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .stat-row {
+            margin-bottom: 12px;
+        }
+        .stat-row:last-child { margin-bottom: 0; }
+
+        .stat-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-track {
+            height: 7px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 8px;
+            width: 0%;
+            transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Блоки глубокого разбора */
+        .insight-block {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .insight-block.highlight {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(245, 158, 11, 0.08));
+            border-color: rgba(253, 230, 138, 0.3);
+        }
+
+        .block-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fde68a;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .block-text {
+            font-size: 0.98rem;
+            line-height: 1.65;
+            color: #e2e8f0;
+        }
+
+        .decoded-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .decoded-item {
+            font-size: 0.94rem;
+            line-height: 1.55;
+            color: #cbd5e1;
+            padding-left: 14px;
+            border-left: 2px solid #8b5cf6;
+        }
+
+        .decoded-item strong { color: #fff; }
+
+        /* Интерактивная карта-оракул (3D Flip) */
+        .oracle-wrapper {
+            perspective: 1000px;
+            margin: 28px 0;
+        }
+
+        .oracle-card {
+            width: 100%;
+            min-height: 150px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .oracle-card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .oracle-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 18px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .oracle-front {
+            background: linear-gradient(135deg, #2e1065 0%, #4c1d95 50%, #78350f 100%);
+            border: 1px solid rgba(253, 230, 138, 0.5);
+            box-shadow: 0 10px 30px -5px rgba(139, 92, 246, 0.4);
+        }
+
+        .oracle-back {
+            background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
+            border: 1px solid #fde68a;
+            transform: rotateY(180deg);
+        }
+
+        .pulse-hint {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #fde68a;
+            animation: pulseText 1.8s infinite;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.45s ease forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 1. СТАРТОВЫЙ ЭКРАН -->
+    <div id="screen-start" class="fade-in" style="text-align: center;">
+        <div class="badge-top">✦ Генеративный психопортрет</div>
+        <h1 class="title">Твой скрытый код и парадокс личности</h1>
+        <p class="subtitle">
+            Забудь про шаблонные тесты из 4 вариантов. Этот алгоритм считывает микро-оттенки твоей интуиции, собирая <strong>персональную формулу твоего обаяния</strong>, твоё скрытое противоречие и то, что люди чувствуют рядом с тобой, но не могут объяснить словами.
+        </p>
+        <div class="features-row">
+            <div class="feature-chip">🧬 >1000 уникальных сборок</div>
+            <div class="feature-chip">⏱ 6 интуитивных шагов</div>
+            <div class="feature-chip">🃏 Секретная карта в финале</div>
+        </div>
+        <button class="btn-main" onclick="startTest()">Начать сканирование</button>
+    </div>
+
+    <!-- 2. ЭКРАН ВОПРОСОВ -->
+    <div id="screen-quiz" class="hidden">
+        <div class="progress-top">
+            <span id="step-label">Шаг 1 из 6</span>
+            <span id="step-category">Сенсорика</span>
+        </div>
+        <div class="progress-track">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+
+        <div id="question-box">
+            <h2 id="q-title" class="q-title"></h2>
+            <p id="q-hint" class="q-hint"></p>
+            <div id="q-options"></div>
+        </div>
+    </div>
+
+    <!-- 3. ЭКРАН АНАЛИЗА (ВАУ-ЗАГРУЗКА) -->
+    <div id="screen-loader" class="analyzer-box hidden">
+        <div class="scanner-ring"></div>
+        <h2 style="font-size: 1.8rem; margin-bottom: 6px;">Синтезируем твой профиль...</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Сопоставляем явные и скрытые паттерны</p>
+        <div class="log-list" id="log-list">
+            <div class="log-item"><span>✓</span> Анализируем выбранный цветовой спектр...</div>
+            <div class="log-item"><span>✓</span> Вычисляем баланс внешней маски и внутренней сути...</div>
+            <div class="log-item"><span>✓</span> Расшифровываем выбранный архетипический артефакт...</div>
+            <div class="log-item"><span>✓</span> Формируем твой уникальный код личности...</div>
+        </div>
+    </div>
+
+    <!-- 4. ЭКРАН ГЕНЕРАТИВНОГО РЕЗУЛЬТАТА -->
+    <div id="screen-result" class="hidden">
+        <div class="res-header">
+            <div id="res-code" class="archetype-code">КОД ЛИЧНОСТИ: #A7-NOVA</div>
+            <h2 id="res-title" class="archetype-title"></h2>
+            <p id="res-tagline" class="archetype-tagline"></p>
+        </div>
+
+        <!-- Динамические шкалы -->
+        <div class="bars-section">
+            <div class="bars-title">Генеративная формула твоей энергии:</div>
+            <div id="bars-container"></div>
+        </div>
+
+        <!-- Главный парадокс (эффект чтения мыслей) -->
+        <div class="insight-block highlight">
+            <div class="block-label">👁 Твой главный парадокс (Что видят все vs. Правда)</div>
+            <p id="res-paradox" class="block-text"></p>
+        </div>
+
+        <!-- Персональная расшифровка конкретных ответов -->
+        <div class="insight-block">
+            <div class="block-label">🔍 Декодинг твоих ответов: почему ты особенный человек</div>
+            <ul id="res-decoded" class="decoded-list"></ul>
+        </div>
+
+        <!-- Магнит для окружающих -->
+        <div class="insight-block">
+            <div class="block-label">✨ Твоя незримая гравитация</div>
+            <p id="res-gravity" class="block-text"></p>
+        </div>
+
+        <!-- Интерактивная 3D карта-послание -->
+        <div class="oracle-wrapper">
+            <div id="oracle-card" class="oracle-card" onclick="flipOracle()">
+                <div class="oracle-face oracle-front">
+                    <div style="font-size: 2rem; margin-bottom: 6px;">🃏</div>
+                    <h3 style="font-size: 1.4rem; color: #fff;">Секретная карта состояния</h3>
+                    <span class="pulse-hint">Нажми, чтобы перевернуть и прочитать личное послание →</span>
+                </div>
+                <div class="oracle-face oracle-back">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px; color: #fde68a; margin-bottom: 6px;">Напоминание лично для тебя</div>
+                    <p id="res-oracle" style="font-size: 0.98rem; line-height: 1.55; color: #fff;"></p>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-main" style="background: rgba(255,255,255,0.1); color: #fff; box-shadow: none; border: 1px solid rgba(255,255,255,0.2);" onclick="resetTest()">Пройти тест заново</button>
+    </div>
+
+</div>
+
+<script>
+    // Вопросы с многомерными данными (каждый ответ меняет параметры + оставляет персональный след)
+    const questions = [
+        {
+            category: "Цветовой резонанс",
+            title: "Не задумываясь: какое свечение притягивает твой взгляд прямо сейчас?",
+            hint: "Наш мозг выбирает оттенок, которого сейчас больше всего не хватает нервной системе.",
+            layout: "grid",
+            options: [
+                {
+                    label: "Янтарный закат",
+                    sub: "Тёплое золото и медный свет",
+                    color: "radial-gradient(circle at 30% 30%, #fde68a, #d97706, #78350f)",
+                    nounIndex: 0,
+                    stats: { warmth: 30, depth: 10, spark: 20, clarity: 15 },
+                    traceName: "выбор «Янтарного заката»",
+                    traceInsight: "говорит о твоей редкой способности аккумулировать душевное тепло. Даже когда ты сам устал, от тебя веет уютом и жизнью."
+                },
+                {
+                    label: "Полуночный индиго",
+                    sub: "Глубокий космос и звёздная пыль",
+                    color: "radial-gradient(circle at 30% 30%, #a78bfa, #4c1d95, #0f172a)",
+                    nounIndex: 1,
+                    stats: { warmth: 10, depth: 35, spark: 15, clarity: 20 },
+                    traceName: "выбор «Полуночного индиго»",
+                    traceInsight: "выдает в тебе глубокого наблюдателя. Ты считываешь полутона, интонации и скрытые мотивы людей за первые 30 секунд общения."
+                },
+                {
+                    label: "Изумрудный туман",
+                    sub: "Тихий лес после дождя",
+                    color: "radial-gradient(circle at 30% 30%, #6ee7b7, #059669, #064e3b)",
+                    nounIndex: 2,
+                    stats: { warmth: 20, depth: 20, spark: 10, clarity: 35 },
+                    traceName: "выбор «Изумрудного тумана»",
+                    traceInsight: "указывает на целительную для окружающих ауру. Рядом с тобой у людей замедляется пульс и уходит суета."
+                },
+                {
+                    label: "Розовый кварц и неон",
+                    sub: "Электрический рассвет",
+                    color: "radial-gradient(circle at 30% 30%, #f9a8d4, #db2777, #4c1d95)",
+                    nounIndex: 3,
+                    stats: { warmth: 15, depth: 15, spark: 35, clarity: 10 },
+                    traceName: "выбор «Электрического рассвета»",
+                    traceInsight: "отражает твою внутреннюю искру и нестандартное мышление. Ты не выносишь банальности и умеешь превращать обыденность в кино."
+                }
+            ]
+        },
+        {
+            category: "Зеркало восприятия",
+            title: "В чём окружающие чаще всего ошибаются на твой счёт при первом знакомстве?",
+            hint: "Выбери то, что точнее всего описывает разницу между твоей внешностью и внутренним миром.",
+            layout: "stack",
+            options: [
+                {
+                    emoji: "🛡",
+                    text: "Думают, что я абсолютно спокойный и непробиваемый человек, хотя внутри я принимаю всё очень близко к сердцу.",
+                    adjIndex: 0,
+                    stats: { warmth: 20, depth: 25, spark: 5, clarity: 20 },
+                    paradoxText: "Окружающие видят в тебе невозмутимую скалу и человека, у которого «всё под контролем». Но почти никто не догадывается, какая тонкая, чуткая и порой ранимая вселенная скрыта за твоим спокойным лицом. Ты переживаешь за других гораздо сильнее, чем показываешь."
+                },
+                {
+                    emoji: "🎭",
+                    text: "Считают меня легким, веселым и беззаботным человеком, не замечая, как глубоко и серьёзно я на самом деле размышляю о жизни.",
+                    adjIndex: 1,
+                    stats: { warmth: 25, depth: 20, spark: 25, clarity: 10 },
+                    paradoxText: "Для многих ты — человек-праздник, легкий на подъем и остроумный. Твой юмор и улыбка — это твоя броня. За этой солнечной легкостью прячется философский, глубокий ум, который видит несовершенство мира, но сознательно выбирает нести в него свет."
+                },
+                {
+                    emoji: "❄️",
+                    text: "Принимают мою сдержанность за холодность или закрытость, хотя со «своими» людьми я — самый теплый и преданный человек.",
+                    adjIndex: 2,
+                    stats: { warmth: 15, depth: 30, spark: 10, clarity: 25 },
+                    paradoxText: "На дистанции ты можешь казаться загадкой или даже немного отстранённым человеком. Ты просто не любишь фальшь и пустую болтовню. Зато те немногие, кого ты впускаешь во внутренний круг, получают абсолютную преданность, бережность и океан тепла."
+                },
+                {
+                    emoji: "🔥",
+                    text: "Видят во мне мягкого и уступчивого человека, и очень удивляются, когда сталкиваются с моим железным внутренним стержнем.",
+                    adjIndex: 3,
+                    stats: { warmth: 25, depth: 15, spark: 20, clarity: 20 },
+                    paradoxText: "Твою деликатность, тактичность и доброту иногда ошибочно принимают за слабость. Но внутри тебя скрыта удивительная тихая сила: если дело касается твоих принципов или защиты близких, твоя мягкость мгновенно превращается в несокрушимую сталь."
+                }
+            ]
+        },
+        {
+            category: "Архетипический выбор",
+            title: "На старом деревянном столе лежат 4 диковинных предмета. Какой ты заберёшь себе?",
+            hint: "Чистая интуиция: выбери символ, который вызывает приятное любопытство.",
+            layout: "grid",
+            options: [
+                {
+                    emoji: "🧭",
+                    label: "Звёздный компас",
+                    sub: "Показывает не север, а то, где тебя сейчас ждут",
+                    stats: { warmth: 25, depth: 15, spark: 15, clarity: 20 },
+                    artifactText: "Ты выбрал(а) **Звёздный компас** — это знак того, что для тебя в жизни важен живой отклик и настоящая близость. Ты тонко чувствуешь, кому и когда нужно твоё присутствие."
+                },
+                {
+                    emoji: "🗝",
+                    label: "Серебряный ключ",
+                    sub: "Открывает любую закрытую дверь или тайну",
+                    stats: { warmth: 10, depth: 30, spark: 25, clarity: 15 },
+                    artifactText: "Твой выбор — **Серебряный ключ**. В тебе живёт неутолимая жажда сути: тебе скучно скользить по поверхности, ты всегда ищешь скрытый смысл и настоящие причины вещей."
+                },
+                {
+                    emoji: "⏳",
+                    label: "Часы с золотым песком",
+                    sub: "Позволяют поставить на паузу один счастливый час",
+                    stats: { warmth: 20, depth: 25, spark: 10, clarity: 25 },
+                    artifactText: "Ты потянулся(ась) к **Песочным часам** — ты редкий эстет момента. Пока другие бегут вперёд, ты умеешь замечать красоту заката, вкус кофе и ценность тишины."
+                },
+                {
+                    emoji: "🔮",
+                    label: "Сфера живого огня",
+                    sub: "Даёт смелость воплотить самую дерзкую идею",
+                    stats: { warmth: 15, depth: 10, spark: 35, clarity: 15 },
+                    artifactText: "Ты выбрал(а) **Сферу живого огня** — внутри тебя спит огромный творческий потенциал и жажда обновления. Тебе важно не просто наблюдать за жизнью, а создавать свои правила."
+                }
+            ]
+        },
+        {
+            category: "Скрытая усталость",
+            title: "Давай честно: от чего ты иногда устаёшь сильнее всего (даже если никому не жалуешься)?",
+            hint: "То, от чего мы устаём, показывает нашу самую благородную черту.",
+            layout: "stack",
+            options: [
+                {
+                    emoji: "⚓️",
+                    text: "От необходимости всё время быть сильным, разумным и надёжным человеком, на которого все опираются.",
+                    oracleIndex: 0,
+                    stats: { warmth: 20, depth: 15, spark: 5, clarity: 30 }
+                },
+                {
+                    emoji: "📡",
+                    text: "От эмоционального шума: я слишком остро считываю чужое настроение, фальшь и напряжение в воздухе.",
+                    oracleIndex: 1,
+                    stats: { warmth: 20, depth: 35, spark: 10, clarity: 15 }
+                },
+                {
+                    emoji: "🌀",
+                    text: "От собственного перфекционизма и бесконечного потока мыслей в голове, который трудно выключить даже ночью.",
+                    oracleIndex: 2,
+                    stats: { warmth: 10, depth: 25, spark: 25, clarity: 25 }
+                },
+                {
+                    emoji: "🕊",
+                    text: "От рутины и рамок: иногда мне физически тесно в расписаниях и хочется сорваться туда, где меня никто не знает.",
+                    oracleIndex: 3,
+                    stats: { warmth: 15, depth: 15, spark: 35, clarity: 10 }
+                }
+            ]
+        },
+        {
+            category: "Точка притяжения",
+            title: "Когда близкий человек разговаривает с тобой один на один, что происходит само собой?",
+            hint: "Вспомни, как обычно заканчиваются разговоры с тобой.",
+            layout: "stack",
+            options: [
+                {
+                    emoji: "🕯",
+                    text: "Человек вдруг начинает рассказывать мне то, в чём боялся признаться даже самому себе.",
+                    gravityIndex: 0,
+                    stats: { warmth: 25, depth: 30, spark: 5, clarity: 15 }
+                },
+                {
+                    emoji: "🧩",
+                    text: "Сложная проблема, которая казалась тупиком, вдруг раскладывается по полочкам и становится простой.",
+                    gravityIndex: 1,
+                    stats: { warmth: 15, depth: 20, spark: 15, clarity: 35 }
+                },
+                {
+                    emoji: "🥂",
+                    text: "Мы начинаем смеяться над абсурдом ситуации, и человек уходит с горящими глазами и желанием жить.",
+                    gravityIndex: 2,
+                    stats: { warmth: 25, depth: 10, spark: 35, clarity: 10 }
+                },
+                {
+                    emoji: "🌿",
+                    text: "Слова становятся не нужны — рядом со мной людям просто спокойно и не нужно держать лицо.",
+                    gravityIndex: 3,
+                    stats: { warmth: 35, depth: 20, spark: 5, clarity: 20 }
+                }
+            ]
+        },
+        {
+            category: "Финальный штрих",
+            title: "Выбери метафору, которая звучит как правда о твоём идеальном состоянии:",
+            hint: "Последний штрих для калибровки твоего портрета.",
+            layout: "stack",
+            options: [
+                {
+                    emoji: "🌊",
+                    text: "«Я — глубокий океан: на поверхности может быть шторм, но на глубине всегда царит тишина».",
+                    stats: { warmth: 15, depth: 30, spark: 10, clarity: 25 },
+                    quoteInsight: "Твоя метафора **«Глубокого океана»** подтверждает: твоя главная опора всегда находится внутри тебя, а не во внешнем одобрении."
+                },
+                {
+                    emoji: "☀️",
+                    text: "«Я — тёплый ветер перемен: я прихожу, чтобы разогнать тучи и принести воздух свободы».",
+                    stats: { warmth: 25, depth: 10, spark: 35, clarity: 15 },
+                    quoteInsight: "Твоя метафора **«Ветра перемен»** говорит сама за себя: ты — катализатор жизни, рядом с которым невозможно застояться на месте."
+                },
+                {
+                    emoji: "🏮",
+                    text: "«Я — маяк на скалистом берегу: я не спасаю насильно, но мой свет помогает не разбиться о камни».",
+                    stats: { warmth: 30, depth: 20, spark: 10, clarity: 30 },
+                    quoteInsight: "Твоя метафора **«Маяка на берегу»** идеально описывает твою мудрость: ты уважаешь чужую свободу, но всегда даёшь точку опоры."
+                },
+                {
+                    emoji: "✨",
+                    text: "«Я — собиратель созвездий: я нахожу красоту и смысл там, где другие видят только темноту».",
+                    stats: { warmth: 20, depth: 30, spark: 25, clarity: 15 },
+                    quoteInsight: "Твоя метафора **«Собирателя созвездий»** раскрывает твой поэтичный взгляд на мир: ты умеешь превращать даже шрамы и опыт в красивую историю."
+                }
+            ]
+        }
+    ];
+
+    // Матрица для генерации уникальных титулов (4 x 4 = 16 базовых архетипов + модификаторы)
+    const nouns = ["Алхимик", "Навигатор", "Архитектор", "Хранитель"];
+    const adjectives = [
+        "Бархатной Тишины",
+        "Солнечного Парадокса",
+        "Глубоких Смыслов",
+        "Незримого Света"
+    ];
+    const taglines = [
+        "Человек, чьё спокойствие лечит лучше тысячи слов, а взгляд видит самую суть.",
+        "Редкое сочетание ироничного ума, внутренней свободы и обезоруживающей искренности.",
+        "Личность с двойным дном: за внешней сдержанностью скрывается космос эмпатии и проницательности.",
+        "Мягкая сила и тихая харизма, которую невозможно подделать или забыть."
+    ];
+
+    const gravities = [
+        "Люди тянутся к тебе как к исповедальне без осуждения. В твоём поле срабатывает редкий психологический эффект: человек чувствует, что его не будут оценивать или поучать. Ты создаёшь редчайшую роскошь в современном мире — безопасную глубину.",
+        "Твоя суперсила — кристальная ясность с человеческим лицом. Когда вокруг все паникуют или путаются в эмоциях, одна твоя точная фраза возвращает людям почву под ногами. Ты умеешь исцелять хаос здравым смыслом и тёплой поддержкой.",
+        "Ты обладаешь даром «эмоциональной реанимации». Даже короткий разговор с тобой снимает с людей груз важности и усталости. Твоя живая энергия, самоирония и огонёк в глазах напоминают окружающим, что жизнь гораздо интереснее их страхов.",
+        "Твоё присутствие работает как мягкая звукоизоляция от безумного мира. Рядом с тобой людям не нужно казаться успешнее, умнее или сильнее, чем они есть. Ты даришь окружающим редкое чувство безусловного принятия и душевного дома."
+    ];
+
+    const oracles = [
+        "Ты так долго был(а) опорой и «взрослым» для всех вокруг. Позволь себе хотя бы на этой неделе не нести чужую ответственность. Мир не рухнет, если ты просто побудешь слабым и позаботишься только о себе. Ты заслужил(а) передышку.",
+        "Твоя высокая чувствительность — это не уязвимость, а твой главный дар. Но даже самому тонкому прибору нужна перезагрузка в тишине. Береги свои границы: ты не обязан(а) спасать или согревать каждого, кто стучится в твою дверь.",
+        "Твой ум проделал колоссальную работу, пытаясь всё предусмотреть и сделать идеально. Выдохни: ты уже находишься именно там, где должен(на) быть. Отпусти тотальный контроль — самые красивые вещи в твоей жизни случались тогда, когда ты доверял(а) потоку.",
+        "Та теснота, которую ты иногда чувствуешь — это признак того, что ты вырос(ла) из старых рамок. Не бойся своих смелых желаний и потребности в свободе. Позволь себе этой весной сделать шаг туда, где страшно, но безумно интересно."
+    ];
+
+    // Состояние пользователя
+    let step = 0;
+    let userChoices = {
+        nounIndex: 0,
+        adjIndex: 0,
+        oracleIndex: 0,
+        gravityIndex: 0,
+        paradoxText: "",
+        traceName: "",
+        traceInsight: "",
+        artifactText: "",
+        quoteInsight: "",
+        stats: { warmth: 10, depth: 10, spark: 10, clarity: 10 }
+    };
+
+    function startTest() {
+        step = 0;
+        userChoices = {
+            nounIndex: 0, adjIndex: 0, oracleIndex: 0, gravityIndex: 0,
+            paradoxText: "", traceName: "", traceInsight: "", artifactText: "", quoteInsight: "",
+            stats: { warmth: 15, depth: 15, spark: 15, clarity: 15 }
+        };
+        document.getElementById('screen-start').classList.add('hidden');
+        document.getElementById('screen-quiz').classList.remove('hidden');
+        renderStep();
+    }
+
+    function renderStep() {
+        const q = questions[step];
+        const box = document.getElementById('question-box');
+        box.classList.remove('fade-in');
+        void box.offsetWidth;
+        box.classList.add('fade-in');
+
+        document.getElementById('step-label').innerText = `Шаг ${step + 1} из ${questions.length}`;
+        document.getElementById('step-category').innerText = q.category;
+        document.getElementById('progress-bar').style.width = `${((step + 1) / questions.length) * 100}%`;
+
+        document.getElementById('q-title').innerText = q.title;
+        document.getElementById('q-hint').innerText = q.hint;
+
+        const container = document.getElementById('q-options');
+        container.innerHTML = '';
+
+        if (q.layout === 'grid') {
+            container.className = 'options-grid';
+            q.options.forEach(opt => {
+                const card = document.createElement('div');
+                card.className = 'grid-card';
+                if (opt.color) {
+                    card.innerHTML = `
+                        <div class="color-orb" style="background: ${opt.color}"></div>
+                        <div style="font-weight: 700; font-size: 1.02rem; color: #fff;">${opt.label}</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">${opt.sub}</div>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div style="font-size: 2.2rem; margin-bottom: 4px;">${opt.emoji}</div>
+                        <div style="font-weight: 700; font-size: 1.02rem; color: #fff;">${opt.label}</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.35;">${opt.sub}</div>
+                    `;
+                }
+                card.onclick = () => handleAnswer(opt);
+                container.appendChild(card);
+            });
+        } else {
+            container.className = 'options-stack';
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-card';
+                btn.innerHTML = `
+                    <span class="opt-emoji">${opt.emoji}</span>
+                    <span>${opt.text}</span>
+                `;
+                btn.onclick = () => handleAnswer(opt);
+                container.appendChild(btn);
+            });
+        }
+    }
+
+    function handleAnswer(opt) {
+        // Накапливаем статы
+        if (opt.stats) {
+            userChoices.stats.warmth += opt.stats.warmth;
+            userChoices.stats.depth += opt.stats.depth;
+            userChoices.stats.spark += opt.stats.spark;
+            userChoices.stats.clarity += opt.stats.clarity;
+        }
+
+        // Сохраняем специфические следы выбора
+        if (opt.nounIndex !== undefined) userChoices.nounIndex = opt.nounIndex;
+        if (opt.adjIndex !== undefined) userChoices.adjIndex = opt.adjIndex;
+        if (opt.oracleIndex !== undefined) userChoices.oracleIndex = opt.oracleIndex;
+        if (opt.gravityIndex !== undefined) userChoices.gravityIndex = opt.gravityIndex;
+        if (opt.paradoxText) userChoices.paradoxText = opt.paradoxText;
+        if (opt.traceName) {
+            userChoices.traceName = opt.traceName;
+            userChoices.traceInsight = opt.traceInsight;
+        }
+        if (opt.artifactText) userChoices.artifactText = opt.artifactText;
+        if (opt.quoteInsight) userChoices.quoteInsight = opt.quoteInsight;
+
+        step++;
+        if (step < questions.length) {
+            renderStep();
+        } else {
+            runAnalyzer();
+        }
+    }
+
+    function runAnalyzer() {
+        document.getElementById('screen-quiz').classList.add('hidden');
+        const loader = document.getElementById('screen-loader');
+        loader.classList.remove('hidden');
+        loader.classList.add('fade-in');
+
+        const logs = document.querySelectorAll('.log-item');
+        logs.forEach(l => l.classList.remove('visible'));
+
+        logs.forEach((item, index) => {
+            setTimeout(() => {
+                item.classList.add('visible');
+            }, (index + 1) * 650);
+        });
+
+        setTimeout(() => {
+            buildGenerativeResult();
+        }, 3400);
+    }
+
+    function formatMarkdownBold(str) {
+        return str.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function buildGenerativeResult() {
+        document.getElementById('screen-loader').classList.add('hidden');
+        const resScreen = document.getElementById('screen-result');
+        resScreen.classList.remove('hidden');
+        resScreen.classList.add('fade-in');
+        document.getElementById('oracle-card').classList.remove('flipped');
+
+        // 1. Генерируем уникальный код и заголовок
+        const codeNum = (userChoices.nounIndex + 1) * 10 + (userChoices.adjIndex + 1);
+        document.getElementById('res-code').innerText = `ПСИХОМЕТРИЧЕСКИЙ АРХЕТИП • СЕРИЯ #${codeNum}-AURA`;
+        
+        const fullTitle = `«${nouns[userChoices.nounIndex]} ${adjectives[userChoices.adjIndex]}»`;
+        document.getElementById('res-title').innerText = fullTitle;
+        document.getElementById('res-tagline').innerText = taglines[userChoices.adjIndex];
+
+        // 2. Вычисляем проценты для шкал (нормализация чтобы выглядело реалистично 68% - 97%)
+        const s = userChoices.stats;
+        const maxStat = Math.max(s.warmth, s.depth, s.spark, s.clarity);
+        const calcPct = (val) => Math.min(98, Math.max(62, Math.round((val / maxStat) * 94)));
+
+        const statsConfig = [
+            { name: "Психологическая проницательность и глубина", pct: calcPct(s.depth), color: "linear-gradient(90deg, #8b5cf6, #c084fc)" },
+            { name: "Эмоциональное тепло и эмпатия", pct: calcPct(s.warmth), color: "linear-gradient(90deg, #f59e0b, #fde68a)" },
+            { name: "Внутренняя ясность и точка опоры", pct: calcPct(s.clarity), color: "linear-gradient(90deg, #10b981, #6ee7b7)" },
+            { name: "Творческая искра и свобода духа", pct: calcPct(s.spark), color: "linear-gradient(90deg, #ec4899, #f472b6)" }
+        ];
+
+        // Сортируем шкалы по убыванию для красоты
+        statsConfig.sort((a, b) => b.pct - a.pct);
+
+        const barsContainer = document.getElementById('bars-container');
+        barsContainer.innerHTML = '';
+        statsConfig.forEach(st => {
+            const row = document.createElement('div');
+            row.className = 'stat-row';
+            row.innerHTML = `
+                <div class="stat-labels">
+                    <span>${st.name}</span>
+                    <strong style="color: #fde68a;">${st.pct}%</strong>
+                </div>
+                <div class="stat-track">
+                    <div class="stat-fill" style="background: ${st.color};" data-width="${st.pct}%"></div>
+                </div>
+            `;
+            barsContainer.appendChild(row);
+        });
+
+        // Анимируем шкалы после рендера
+        setTimeout(() => {
+            document.querySelectorAll('.stat-fill').forEach(el => {
+                el.style.width = el.getAttribute('data-width');
+            });
+        }, 150);
+
+        // 3. Главный парадокс
+        document.getElementById('res-paradox').innerText = userChoices.paradoxText;
+
+        // 4. Декодинг конкретных ответов пользователя (доказательство персонализации)
+        const decodedList = document.getElementById('res-decoded');
+        decodedList.innerHTML = `
+            <li class="decoded-item">Твой интуитивный <strong>${userChoices.traceName}</strong> на первом шаге ${userChoices.traceInsight}</li>
+            <li class="decoded-item">${formatMarkdownBold(userChoices.artifactText)}</li>
+            <li class="decoded-item">${formatMarkdownBold(userChoices.quoteInsight)}</li>
+        `;
+
+        // 5. Гравитация для людей
+        document.getElementById('res-gravity').innerText = gravities[userChoices.gravityIndex];
+
+        // 6. Секретная карта-оракул (на основе скрытой усталости!)
+        document.getElementById('res-oracle').innerText = oracles[userChoices.oracleIndex];
+    }
+
+    function flipOracle() {
+        document.getElementById('oracle-card').classList.toggle('flipped');
+    }
+
+    function resetTest() {
+        document.getElementById('screen-result').classList.add('hidden');
+        document.getElementById('screen-start').classList.remove('hidden');
+        document.getElementById('screen-start').classList.add('fade-in');
+    }
+</script>
+
+</body>
+</html>
