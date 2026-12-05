@@ -1037,3 +1037,69 @@
                 <p>${userBuild.airText}</p>
             `;
 
+            // 2. Психологический разбор
+            document.getElementById('res-psychology').innerHTML = `
+                <p>${formatBold(userBuild.psych)}</p>
+                <p>Сочетание выбранного ландшафта и укрытия создаёт для твоей психики идеальный баланс между <strong>защищённостью и открытым горизонтом</strong>: тебе важно чувствовать свою неприкосновенность, но при этом видеть простор для жизни.</p>
+            `;
+
+            // 3. Закон территории
+            document.getElementById('res-law').innerHTML = `
+                <p><strong style="color:#fde68a;">${userBuild.lawTitle}</strong> ${userBuild.lawText}</p>
+            `;
+        }
+
+        /* ==========================================
+           5. РЕЖИМ 30-СЕКУНДНОГО ПОГРУЖЕНИЯ (ДЫХАНИЕ)
+           ========================================== */
+        function startImmersion() {
+            playWarmPad([174.61, 261.63, 329.63, 392.00], 5.0);
+            document.getElementById('passport-content').classList.add('hidden');
+            document.getElementById('btn-immerse').classList.add('hidden');
+            document.getElementById('portal-window').classList.add('expanded');
+
+            const box = document.getElementById('immersion-box');
+            box.classList.remove('hidden');
+            box.classList.add('fade-in');
+
+            const prompts = [
+                "Вдохни глубоко... Представь, что ты стоишь внутри этого пространства.",
+                "Выдохни напряжение... Оглядись вокруг и почувствуй свет этого места.",
+                "Вдохни аромат воздуха... Услышь звуки своей территории.",
+                "Почувствуй, как главный Закон этого места наполняет тебя силой.",
+                "Сделай финальный вдох... Забери это состояние с собой в сегодняшний день."
+            ];
+
+            let idx = 0;
+            const guideEl = document.getElementById('immersion-text');
+            guideEl.innerText = prompts[0];
+
+            clearInterval(immersionTimer);
+            immersionTimer = setInterval(() => {
+                idx++;
+                if (idx < prompts.length) {
+                    playWarmPad([196.00, 293.66, 392.00], 4.0);
+                    guideEl.innerText = prompts[idx];
+                } else {
+                    stopImmersion();
+                }
+            }, 6000);
+        }
+
+        function stopImmersion() {
+            clearInterval(immersionTimer);
+            document.getElementById('immersion-box').classList.add('hidden');
+            document.getElementById('portal-window').classList.remove('expanded');
+            document.getElementById('passport-content').classList.remove('hidden');
+            document.getElementById('btn-immerse').classList.remove('hidden');
+        }
+
+        function resetBuilder() {
+            stopImmersion();
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-start').classList.remove('hidden');
+            document.getElementById('screen-start').classList.add('fade-in');
+        }
+    </script>
+</body>
+</html>
