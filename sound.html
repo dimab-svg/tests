@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Тест генератора атмосферы</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      color: #2c3e50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 28px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+    }
+    h2 { margin-top: 0; font-weight: 600; }
+    p { color: #667; font-size: 14px; margin-bottom: 20px; }
+    .weather-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .w-btn {
+      padding: 16px 12px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.2s ease;
+    }
+    .w-btn:hover { border-color: #94a3b8; background: #f8fafc; }
+    .w-btn.active { border-color: #3b82f6; background: #eff6ff; font-weight: 600; }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #eee;
+      padding-top: 16px;
+      font-size: 14px;
+    }
+    .mute-btn {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Проверка звуковой атмосферы</h2>
+  <p>Нажмите на любую погоду — звук плавно проявится в течение 2 секунд.</p>
+
+  <div class="weather-grid">
+    <button class="w-btn" onclick="selectWeather('stormy', this)">⛈️ Шторм<br><small>Дождь и глубокий покой</small></button>
+    <button class="w-btn" onclick="selectWeather('overcast', this)">🌧️ Пасмурно<br><small>Теплые редкие ноты</small></button>
+    <button class="w-btn" onclick="selectWeather('cloudy', this)">⛅ Облачно<br><small>Ритм ясности и арфа</small></button>
+    <button class="w-btn" onclick="selectWeather('sunny', this)">☀️ Ясно<br><small>Солнечный бодрый поток</small></button>
+  </div>
+
+  <div class="controls">
+    <button class="mute-btn" id="muteBtn" onclick="WeatherAudio.toggleMute()">🔊 Звук включен</button>
+    <label>
+      Громкость:
+      <input type="range" min="0" max="100" value="40" oninput="WeatherAudio.setVolume(this.value / 100)">
+    </label>
+  </div>
+</div>
+
+<script>
+// === АУДИО-ДВИЖОК ДЛЯ 4 СОСТОЯНИЙ ПОГОДЫ (Web Audio API) ===
+const WeatherAudio = (function() {
+  let ctx = null;
+  let masterGain = null;
+  let delayNode = null;
+  let currentSession = null;
+  let currentWeather = null;
+  let isMuted = false;
+  let userVolume = 0.4; // Базовая комфортная громкость (40%)
+
+  // Инициализация аудио-контекста при первом клике
+  function init() {
+    if (ctx) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    ctx = new AudioCtx();
+
+    masterGain = ctx.createGain();
+    masterGain.gain.value = userVolume;
+    masterGain.connect(ctx.destination);
+
+    // Создаем мягкое пространственное эхо (реверберацию) для красоты звука
+    delayNode = ctx.createDelay(2.0);
+    delayNode.delayTime.value = 0.45;
+    const feedback = ctx.createGain();
+    feedback.gain.value = 0.45;
+    const delayFilter = ctx.createBiquadFilter();
+    delayFilter.type = 'lowpass';
+    delayFilter.frequency.value = 1200; // Эхо глуше основного звука
+
+    delayNode.connect(delayFilter);
+    delayFilter.connect(feedback);
+    feedback.connect(delayNode);
+    delayFilter.connect(masterGain);
+  }
+
+  // Вспомогательная функция: играет одну мягкую ноту (пианино/арфа)
+  function playNote(freq, dest, duration = 2.5, brightness = 900, vol = 0.08, attack = 0.08) {
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const noteGain = ctx.createGain();
+
+    osc.type = 'triangle';
+    osc2.type = 'sine';
+    osc.frequency.value = freq;
+    osc2.frequency.value = freq * 2; // Легкий обертон на октаву выше
+
+    filter.type = 'lowpass';
+    filter.frequency.value = brightness;
+
+    noteGain.gain.setValueAtTime(0.0001, now);
+    noteGain.gain.linearRampToValueAtTime(vol, now + attack);
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    const subGain2 = ctx.createGain();
+    subGain2.gain.value = 0.25;
+
+    osc.connect(filter);
+    osc2.connect(subGain2);
+    subGain2.connect(filter);
+
+    filter.connect(noteGain);
+    noteGain.connect(dest);
+    noteGain.connect(delayNode); // Отправляем ноту в пространственное эхо
+
+    osc.start(now);
+    osc2.start(now);
+    osc.stop(now + duration + 0.1);
+    osc2.stop(now + duration + 0.1);
+  }
+
+  // Вспомогательная функция: создает теплый фоновый аккорд (Pad)
+  function createPad(frequencies, dest, cutoff = 500, vol = 0.04) {
+    const oscs = [];
+    const padFilter = ctx.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.frequency.value = cutoff;
+
+    // Медленное «дыхание» фильтра
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.value = 0.12; // 1 цикл за ~8 секунд
+    lfoGain.gain.value = cutoff * 0.3;
+    lfo.connect(lfoGain);
+    lfoGain.connect(padFilter.frequency);
+    lfo.start();
+    oscs.push(lfo);
+
+    padFilter.connect(dest);
+
+    frequencies.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = f;
+      osc.detune.value = (i - 1.5) * 4; // Легкая расстройка для теплоты
+      g.gain.value = vol;
+      osc.connect(g);
+      g.connect(padFilter);
+      osc.start();
+      oscs.push(osc);
+    });
+    return oscs;
+  }
+
+  // Генератор мягкого шума дождя (Brown/Pink noise)
+  function createRainNoise(dest, vol = 0.05) {
+    const bufferSize = ctx.sampleRate * 3;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0.0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + (0.02 * white)) / 1.02;
+      lastOut = data[i];
+      data[i] *= 3.5;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 480; // Приглушенный дождь за окном
+
+    const g = ctx.createGain();
+    g.gain.value = vol;
+
+    noise.connect(filter);
+    filter.connect(g);
+    g.connect(dest);
+    noise.start();
+    return noise;
+  }
+
+  // Плавная остановка текущей погоды
+  function stopCurrent() {
+    if (!currentSession || !ctx) return;
+    const oldSession = currentSession;
+    const now = ctx.currentTime;
+
+    if (oldSession.timer) clearInterval(oldSession.timer);
+
+    // Плавно убираем звук за 1.5 секунды
+    oldSession.gain.gain.cancelScheduledValues(now);
+    oldSession.gain.gain.setValueAtTime(oldSession.gain.gain.value, now);
+    oldSession.gain.gain.linearRampToValueAtTime(0.0001, now + 1.5);
+
+    setTimeout(() => {
+      oldSession.nodes.forEach(n => { try { n.stop(); n.disconnect(); } catch(e){} });
+      try { oldSession.gain.disconnect(); } catch(e){}
+    }, 1600);
+
+    currentSession = null;
+  }
+
+  // Запуск выбранной погоды
+  function play(weather) {
+    init();
+    if (ctx.state === 'suspended') ctx.resume();
+    if (currentWeather === weather && currentSession) return;
+    currentWeather = weather;
+
+    stopCurrent();
+
+    const sessionGain = ctx.createGain();
+    const now = ctx.currentTime;
+    sessionGain.gain.setValueAtTime(0.0001, now);
+    sessionGain.gain.linearRampToValueAtTime(1.0, now + 2.5); // Плавный вход за 2.5 сек
+    sessionGain.connect(masterGain);
+
+    const nodes = [];
+    let timer = null;
+
+    if (weather === 'stormy') {
+      // 1. ШТОРМ: Уютный шум дождя + глубокий теплый аккорд Fmaj9 без ритма
+      nodes.push(createRainNoise(sessionGain, 0.045));
+      nodes.push(...createPad([87.31, 130.81, 174.61, 220.00, 261.63], sessionGain, 350, 0.04));
+
+    } else if (weather === 'overcast') {
+      // 2. ПАСМУРНО: Теплый фон + редкие нежные капли-ноты (пентатоника Ре-мажор)
+      nodes.push(...createPad([146.83, 220.00, 293.66, 369.99], sessionGain, 450, 0.03));
+      const scale = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33];
+      timer = setInterval(() => {
+        const note = scale[Math.floor(Math.random() * scale.length)];
+        playNote(note, sessionGain, 3.2, 700, 0.065, 0.12);
+      }, 2200);
+
+    } else if (weather === 'cloudy') {
+      // 3. ОБЛАЧНО: Ясный аккорд + упорядоченный, уверенный перебор арфы
+      nodes.push(...createPad([196.00, 293.66, 392.00, 493.88], sessionGain, 650, 0.025));
+      const pattern = [392.00, 493.88, 587.33, 659.25, 587.33, 493.88];
+      let step = 0;
+      timer = setInterval(() => {
+        playNote(pattern[step % pattern.length], sessionGain, 2.0, 1100, 0.06, 0.04);
+        step++;
+      }, 650);
+
+    } else if (weather === 'sunny') {
+      // 4. ЯСНО: Солнечный мажор + бодрый, искрящийся поток вдохновения
+      nodes.push(...createPad([130.81, 196.00, 261.63, 329.63, 392.00], sessionGain, 900, 0.025));
+      const pattern = [261.63, 329.63, 392.00, 493.88, 587.33, 659.25, 783.99, 659.25];
+      let step = 0;
+      timer = setInterval(() => {
+        const freq = pattern[step % pattern.length];
+        playNote(freq, sessionGain, 1.4, 1600, 0.065, 0.02);
+        // Иногда добавляем солнечный колокольчик на октаву выше
+        if (step % 4 === 0) {
+          playNote(freq * 2, sessionGain, 1.8, 2200, 0.025, 0.02);
+        }
+        step++;
+      }, 360);
+    }
+
+    currentSession = { gain: sessionGain, nodes, timer };
+  }
+
+  function toggleMute() {
+    init();
+    isMuted = !isMuted;
+    const now = ctx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+    masterGain.gain.linearRampToValueAtTime(isMuted ? 0.0001 : userVolume, now + 0.4);
+
+    const btn = document.getElementById('muteBtn');
+    if (btn) btn.textContent = isMuted ? '🔇 Без звука' : '🔊 Звук включен';
+    return isMuted;
+  }
+
+  function setVolume(val) {
+    userVolume = Math.max(0.0001, val);
+    if (ctx && !isMuted) {
+      masterGain.gain.setTargetAtTime(userVolume, ctx.currentTime, 0.1);
+    }
+  }
+
+  return { play, stop: stopCurrent, toggleMute, setVolume };
+})();
+
+// Функция для демо-кнопок
+function selectWeather(weather, btn) {
+  document.querySelectorAll('.w-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  WeatherAudio.play(weather);
+}
+</script>
+
+</body>
+</html>
