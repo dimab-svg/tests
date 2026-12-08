@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест Силы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .question-block {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .question-block.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            color: #333;
+            text-align: center;
+        }
+
+        .option:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .result {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .result-content {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .result-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .visualization {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .visualization p {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin: 10px 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .feeling-check {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .feeling-options {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .feeling-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .feeling-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Тест Силы ✨</h1>
+        <p class="subtitle">Найди своё место силы и получи прилив энергии</p>
+
+        <div class="progress" id="progress">Вопрос 1 из 6</div>
+
+        <!-- Вопрос 1.1 -->
+        <div class="question-block active" id="q1">
+            <div class="question">Кто находится рядом с тобой?</div>
+            <div class="options">
+                <div class="option" onclick="selectOption(1, 'A')">Много людей вокруг</div>
+                <div class="option" onclick="selectOption(1, 'B')">Только близкие люди</div>
+                <div class="option" onclick="selectOption(1, 'C')">Полное одиночество</div>
+            </div>
+        </div>
+
+        <!-- Вопрос 1.2 -->
+        <div class="question-block" id="q2">
+            <div class="question">Где ты находишься?</div>
+            <div class="options">
+                <div class="option" onclick="selectOption(2, 'A')">В городе/населённом пункте</div>
+                <div class="option" onclick="selectOption(2, 'B')">В помещении</div>
+                <div class="option" onclick="selectOption(2, 'C')">На природе</div>
+            </div>
+        </div>
+
+        <!-- Вопрос 1.3 -->
+        <div class="question-block" id="q3">
+            <div class="question" id="q3-text">Уточнение места</div>
+            <div class="options" id="q3-options"></div>
+        </div>
+
+        <!-- Вопрос 2.1 -->
+        <div class="question-block" id="q4">
+            <div class="question">Что ты делаешь в этом месте?</div>
+            <div class="options">
+                <div class="option" onclick="selectOption(4, 'A')">Думаю/размышляю</div>
+                <div class="option" onclick="selectOption(4, 'B')">Чувствую эмоцию</div>
+                <div class="option" onclick="selectOption(4, 'C')">Действую физически</div>
+            </div>
+        </div>
+
+        <!-- Вопрос 2.2 -->
+        <div class="question-block" id="q5">
+            <div class="question" id="q5-text">Уточнение действия</div>
+            <div class="options" id="q5-options"></div>
+        </div>
+
+        <!-- Вопрос 3.1 -->
+        <div class="question-block" id="q6">
+            <div class="question">Какой дар ты выбираешь?</div>
+            <div class="options">
+                <div class="option" onclick="selectOption(6, 'A')">Неуязвимость<br><small>Абсолютная защита и безопасность</small></div>
+                <div class="option" onclick="selectOption(6, 'B')">Власть/Могущество<br><small>Способность влиять и принимать решения</small></div>
+                <div class="option" onclick="selectOption(6, 'C')">Признание/Любовь<br><small>Восхищение и преданность окружения</small></div>
+            </div>
+        </div>
+
+        <!-- Результат -->
+        <div class="result" id="result">
+            <h2>🌟 Твоя Сила 🌟</h2>
+            <div class="result-content">
+                <div class="result-item">
+                    <div class="result-label">📍 Место силы:</div>
+                    <div id="result-place"></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">⚡ Действие силы:</div>
+                    <div id="result-action"></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">🎁 Твой дар:</div>
+                    <div id="result-gift"></div>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <p>✨ Закрой глаза и ярко представь эту картину ✨</p>
+                <p id="visualization-text"></p>
+                <p>Почувствуй эту силу, это место, это действие...</p>
+                <p>Позволь энергии наполнить тебя...</p>
+            </div>
+
+            <div class="feeling-check">
+                <h3 style="color: #667eea; margin-bottom: 15px;">Как ты себя чувствуешь?</h3>
+                <div class="feeling-options">
+                    <div class="feeling-btn" onclick="checkFeeling('energy')">Большой прилив сил</div>
+                    <div class="feeling-btn" onclick="checkFeeling('calm')">Полное спокойствие</div>
+                    <div class="feeling-btn" onclick="checkFeeling('enthusiasm')">Энтузиазм и вдохновение</div>
+                    <div class="feeling-btn" onclick="checkFeeling('neutral')">Ничего особенного</div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="restart()">Пройти ещё раз</button>
+        </div>
+    </div>
+
+    <script>
+        let answers = {};
+        let currentQuestion = 1;
+
+        const placeOptions = {
+            'AA': ['Площадь с мероприятием', 'Ярмарка/фестиваль', 'Оживлённая улица/рынок', 'Концерт/стадион'],
+            'AB': ['Большой зал/конференция', 'Театр/кинотеатр', 'Оживлённое кафе/ресторан', 'Танцпол/клуб'],
+            'AC': ['Пляж с отдыхающими', 'Парк с гуляющими', 'Фестиваль на открытом воздухе', 'Горнолыжный курорт'],
+            'BA': ['Уютная улица с друзьями', 'Кафе с близкими', 'Домашняя вечеринка в городе', 'Прогулка по вечернему городу вдвоём'],
+            'BB': ['Домашняя гостиная с близкими', 'Уютное кафе только для своих', 'Семейный дом', 'Закрытый клуб для своих'],
+            'BC': ['Пикник с друзьями', 'Поход с близкими', 'Дача/загородный дом с семьёй', 'Прогулка вдвоём на природе'],
+            'CA': ['Пустая улица ночью', 'Заброшенное здание', 'Крыша небоскрёба', 'Мост на рассвете'],
+            'CB': ['Пустой дом/квартира', 'Библиотека/читальный зал', 'Мастерская/студия', 'Храм/церковь'],
+            'CC': ['Горы/холмы', 'Море/океан (берег)', 'Озеро', 'Лес', 'Саванна/степь', 'Пустыня']
+        };
+
+        const actionOptions = {
+            'A': ['О прошлом (воспоминания, анализ)', 'О настоящем (осознанность, наблюдение)', 'О будущем (планы, мечты)'],
+            'B': ['Грусть/апатию', 'Страх/тревогу', 'Злость/раздражение', 'Радость/вдохновение'],
+            'C': ['Слабое усилие (лёгкое движение, прогулка)', 'Среднее усилие (активное движение, танец)', 'Большое усилие (интенсивная нагрузка, бег)']
+        };
+
+        function selectOption(question, answer) {
+            answers[question] = answer;
+            
+            if (question === 1) {
+                showQuestion(2);
+            } else if (question === 2) {
+                showQuestion3();
+            } else if (question === 3) {
+                showQuestion(4);
+            } else if (question === 4) {
+                showQuestion5();
+            } else if (question === 5) {
+                showQuestion(6);
+            } else if (question === 6) {
+                showResult();
+            }
+        }
+
+        function showQuestion(num) {
+            document.querySelectorAll('.question-block').forEach(el => el.classList.remove('active'));
+            document.getElementById(`q${num}`).classList.add('active');
+            currentQuestion = num;
+            updateProgress();
+        }
+
+        function showQuestion3() {
+            const key = answers[1] + answers[2];
+            const options = placeOptions[key];
+            const optionsContainer = document.getElementById('q3-options');
+            optionsContainer.innerHTML = '';
+            
+            options.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = opt;
+                div.onclick = () => {
+                    answers[3] = opt;
+                    showQuestion(4);
+                };
+                optionsContainer.appendChild(div);
+            });
+            
+            showQuestion(3);
+        }
+
+        function showQuestion5() {
+            const key = answers[4];
+            const options = actionOptions[key];
+            const optionsContainer = document.getElementById('q5-options');
+            optionsContainer.innerHTML = '';
+            
+            const questionText = document.getElementById('q5-text');
+            if (key === 'A') {
+                questionText.textContent = 'О чём ты думаешь?';
+            } else if (key === 'B') {
+                questionText.textContent = 'Какую эмоцию ты чувствуешь?';
+            } else {
+                questionText.textContent = 'Какое физическое усилие ты прилагаешь?';
+            }
+            
+            options.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = opt;
+                div.onclick = () => {
+                    answers[5] = opt;
+                    showQuestion(6);
+                };
+                optionsContainer.appendChild(div);
+            });
+            
+            showQuestion(5);
+        }
+
+        function updateProgress() {
+            const progress = document.getElementById('progress');
+            if (currentQuestion <= 6) {
+                progress.textContent = `Вопрос ${currentQuestion} из 6`;
+            } else {
+                progress.textContent = '';
+            }
+        }
+
+        function showResult() {
+            document.querySelectorAll('.question-block').forEach(el => el.classList.remove('active'));
+            document.getElementById('progress').textContent = '';
+            
+            const giftNames = {
+                'A': 'Неуязвимость',
+                'B': 'Власть/Могущество',
+                'C': 'Признание/Любовь'
+            };
+            
+            document.getElementById('result-place').textContent = answers[3];
+            document.getElementById('result-action').textContent = answers[5];
+            document.getElementById('result-gift').textContent = giftNames[answers[6]];
+            
+            const visualizationText = `Ты находишься в месте: ${answers[3]}. Ты ${answers[5].toLowerCase()}. В тебе пробуждается дар: ${giftNames[answers[6]]}.`;
+            document.getElementById('visualization-text').textContent = visualizationText;
+            
+            document.getElementById('result').classList.add('active');
+        }
+
+        function checkFeeling(feeling) {
+            let message = '';
+            switch(feeling) {
+                case 'energy':
+                    message = '🔥 Отлично! Ты почувствовал большой прилив сил!';
+                    break;
+                case 'calm':
+                    message = '🧘 Прекрасно! Ты обрёл полное спокойствие!';
+                    break;
+                case 'enthusiasm':
+                    message = '✨ Замечательно! Ты полон энтузиазма и вдохновения!';
+                    break;
+                case 'neutral':
+                    message = 'Попробуй пройти тест ещё раз, подбирая более точные варианты ответов, чтобы получить ещё больший эффект!';
+                    break;
+            }
+            alert(message);
+        }
+
+        function restart() {
+            answers = {};
+            currentQuestion = 1;
+            document.getElementById('result').classList.remove('active');
+            showQuestion(1);
+        }
+    </script>
+</body>
+</html>
