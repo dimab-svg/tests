@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Источник Силы — Интерактивный тест-настройка</title>
+
+    <!-- ==========================================
+         РАЗДЕЛ 1: СТИЛИ И ДИЗАЙН (CSS)
+         Здесь настраиваются цвета, шрифты и отступы
+         ========================================== -->
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --card-border: rgba(255, 255, 255, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --accent-color: #a855f7;
+            --accent-glow: rgba(168, 85, 247, 0.4);
+            --btn-bg: rgba(255, 255, 255, 0.08);
+            --btn-hover: rgba(168, 85, 247, 0.25);
+            --btn-border-hover: #c084fc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        /* Главный контейнер-карточка */
+        .app-container {
+            width: 100%;
+            max-width: 640px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 36px 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Полоса прогресса */
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #818cf8, #c084fc, #f472b6);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Анимация смены экранов */
+        .screen-content {
+            animation: fadeIn 0.45s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Типографика */
+        .step-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #c084fc;
+            background: rgba(192, 132, 252, 0.12);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        h1, h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            line-height: 1.35;
+            color: #ffffff;
+        }
+
+        p.description {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            margin-bottom: 28px;
+        }
+
+        /* Список вариантов ответов */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: var(--btn-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 16px 20px;
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-family: inherit;
+        }
+
+        .option-btn:hover, .option-btn:focus {
+            background: var(--btn-hover);
+            border-color: var(--btn-border-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -6px var(--accent-glow);
+            outline: none;
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        .option-title {
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .option-sub {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        /* Блок промежуточного и финального подтверждения */
+        .synthesis-box {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+            border-radius: 18px;
+            padding: 24px;
+            margin: 20px 0 28px 0;
+            box-shadow: inset 0 0 20px rgba(168, 85, 247, 0.1);
+        }
+
+        .synthesis-text {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: #fff;
+        }
+
+        .synthesis-highlight {
+            color: #e879f9;
+            font-weight: 600;
+        }
+
+        /* Кнопки действия (Далее, Начать, Назад) */
+        .action-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #9333ea 0%, #db2777 100%);
+            border: none;
+            border-radius: 16px;
+            padding: 16px 24px;
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px -5px rgba(219, 39, 119, 0.4);
+            margin-top: 10px;
+        }
+
+        .action-btn:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(219, 39, 119, 0.6);
+        }
+
+        .nav-footer {
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 8px 0;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: #fff;
+        }
+
+        /* Блок ответа на обратную связь в финале */
+        .feedback-response {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border-left: 4px solid #c084fc;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        /* Адаптация для мобильных экранов */
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+            .app-container {
+                padding: 24px 20px;
+                border-radius: 20px;
+            }
+            h1, h2 {
+                font-size: 1.3rem;
+            }
+            .synthesis-text {
+                font-size: 1.05rem;
+            }
+            .option-btn {
+                padding: 14px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+         РАЗДЕЛ 2: HTML-РАЗМЕТКА КОНТЕЙНЕРА
+         Контент внутри #app-screen генерируется скриптом
+         ========================================== -->
+    <div class="app-container" id="app-card">
+        <div class="progress-container" id="progress-wrap" style="display: none;">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        
+        <!-- Сюда выводится текущий шаг теста -->
+        <div id="app-screen" class="screen-content"></div>
+
+        <!-- Подвал с кнопкой "Назад" -->
+        <div class="nav-footer" id="nav-footer" style="display: none;">
+            <button class="back-btn" id="btn-back" onclick="goBack()">← На шаг назад</button>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         РАЗДЕЛ 3: БАЗА ДАННЫХ ТЕСТА (ДЕРЕВО ВОПРОСОВ)
+         В будущем этот объект можно перенести на сервер (PHP)
+         и подгружать через fetch(), чтобы защитить от копирования.
+         ========================================== -->
+    <script>
+        const TEST_DATA = {
+            // Стартовый экран
+                        // Стартовый экран
+            intro: {
+                badge: "Тест-эксперимент • 2 минуты",
+                title: "Тест Силы: настройка состояния",
+                description: "В этом коротком тесте из 6 шагов вы по очереди выберете близкие вам сейчас <b>Место</b>, <b>Действие</b> и особый <b>Дар</b>.<br><br>При <b>внимательном</b> прохождении — когда вы не просто нажимаете кнопки, а на секунду представляете свой выбор — многие ощущают мгновенный эффект: глубокое успокоение, сосредоточенность, большой прилив сил или даже лёгкую эйфорию. Иногда это срабатывает с первого раза, а иногда нужно пройти тест 2–3 раза, чтобы нащупать самую точную комбинацию.<br><br><b>А что произойдёт в вашем случае?</b> Ориентируйтесь на своё текущее настроение и проверьте прямо сейчас.",
+                buttonText: "Проверить на себе"
+            },
+
+            // Вопрос 1: Окружение людей
+            q1_crowd: {
+                badge: "Этап 1 из 3 • Место силы",
+                question: "Прислушайтесь к себе. В каком окружении вам сейчас было бы максимально комфортно находиться?",
+                options: [
+                    {
+                        id: "many",
+                        title: "В людном месте",
+                        sub: "Вокруг кипит жизнь, много людей, я часть большого потока",
+                        phrase: "среди кипящей жизни и множества людей"
+                    },
+                    {
+                        id: "few",
+                        title: "С близким человеком или в кругу своих",
+                        sub: "Рядом только один особенный для меня человек или небольшая, тесная компания близких",
+                        phrase: "в атмосфере тепла и доверия, где рядом только свои"
+                    },
+                    {
+                        id: "alone",
+                        title: "В полном уединении",
+                        sub: "Вокруг никого нет, других людей не видно и не слышно",
+                        phrase: "в полном и спокойном уединении"
+                    }
+                ]
+            },
+
+            // Вопрос 2: Тип пространства (персонализирован под ответ из Вопроса 1)
+            q2_space: {
+                badge: "Этап 1 из 3 • Место силы",
+                question: "Где именно располагается это комфортное для вас пространство?",
+                branches: {
+                    // Если выбрано "В людном месте"
+                    "many": [
+                        {
+                            id: "city",
+                            title: "В городе или населённом пункте",
+                            sub: "Оживлённые улицы, праздничные площади, парки или открытые площадки"
+                        },
+                        {
+                            id: "indoor",
+                            title: "В просторном помещении",
+                            sub: "Большой светлый зал, оживлённое кафе, фойе, театр или галерея"
+                        },
+                        {
+                            id: "nature",
+                            title: "На природе",
+                            sub: "Пляж, живописный берег, большая поляна или горы, где кипит жизнь и много людей"
+                        }
+                    ],
+                    // Если выбрано "С близким человеком или в кругу своих"
+                    "few": [
+                        {
+                            id: "city",
+                            title: "В городе или населённом пункте",
+                            sub: "Уютные улочки, тихие скверы, дворики или открытые веранды"
+                        },
+                        {
+                            id: "indoor",
+                            title: "В помещении",
+                            sub: "Домашняя гостиная, столик в приятном кафе или тёплый загородный дом без посторонних"
+                        },
+                        {
+                            id: "nature",
+                            title: "На природе",
+                            sub: "Красивое место у воды, в лесу или в горах — на прогулке или отдыхе со своими"
+                        }
+                    ],
+                    // Если выбрано "В полном уединении"
+                    "alone": [
+                        {
+                            id: "city",
+                            title: "В городе или населённом пункте",
+                            sub: "Пустынные улицы, тихие старые кварталы, мосты или высокие крыши"
+                        },
+                        {
+                            id: "indoor",
+                            title: "В помещении",
+                            sub: "Личная комната, свой кабинет, свободная мастерская или защищённый уютный уголок"
+                        },
+                        {
+                            id: "nature",
+                            title: "На природе",
+                            sub: "Дикий берег, тихий лес, горы или бескрайний простор наедине с миром"
+                        }
+                    ]
+                }
+            },
+
+            // Вопрос 3: Детализация места (ветки зависят от Вопроса 1 и Вопроса 2)
+            q3_details: {
+                badge: "Этап 1 из 3 • Место силы",
+                question: "Уточните детали: какая именно обстановка откликается вам больше всего?",
+                branches: {
+                    // ЛЮДНО + ГОРОД
+                    "many_city": [
+                        { title: "Шумная праздничная площадь или ярмарка", phrase: "на оживлённой праздничной площади" },
+                        { title: "Красивый центральный проспект или улица", phrase: "на красивом центральном проспекте города" },
+                        { title: "Городской парк или набережная в погожий день", phrase: "на залитой светом городской набережной" },
+                        { title: "Масштабный стадион или концертная площадка", phrase: "на огромной открытой площадке" }
+                    ],
+                    // СВОИ + ГОРОД
+                    "few_city": [
+                        { title: "Тихий, уютный городской дворик", phrase: "в тихом и уютном городском дворике" },
+                        { title: "Спокойная зелёная аллея или сквер", phrase: "на спокойной зелёной аллее" },
+                        { title: "Открытая летняя веранда или беседка", phrase: "на уютной открытой веранде" },
+                        { title: "Крыша здания с красивым видом на город", phrase: "на крыше с захватывающим видом на город" }
+                    ],
+                    // ОДИН + ГОРОД
+                    "alone_city": [
+                        { title: "Безлюдная улица в свете фонарей или рассвета", phrase: "на тихой безлюдной улице" },
+                        { title: "Высокая смотровая площадка или мост", phrase: "на высокой смотровой площадке над городом" },
+                        { title: "Тихий старый квартал с красивой архитектурой", phrase: "среди красивых улиц тихого старого квартала" },
+                        { title: "Крыша высокого здания наедине с небом и городом", phrase: "на вершине высокого здания над городом" }
+                    ],
+
+                    // ЛЮДНО + ПОМЕЩЕНИЕ
+                    "many_indoor": [
+                        { title: "Большой светлый зал, фойе или атриум", phrase: "в просторном светлом зале" },
+                        { title: "Оживлённое, атмосферное кафе или ресторан", phrase: "в атмосферном оживлённом кафе" },
+                        { title: "Театр, концертный зал или клуб", phrase: "в большом концертном зале" },
+                        { title: "Просторная галерея, холл или библиотека", phrase: "в величественной галерее" }
+                    ],
+                    // СВОИ + ПОМЕЩЕНИЕ
+                    "few_indoor": [
+                        { title: "Уютная домашняя гостиная с мягким светом", phrase: "в уютной домашней гостиной" },
+                        { title: "Уединённый столик в тихом, приятном кафе", phrase: "за уютным столиком в приятном кафе" },
+                        { title: "Тёплый загородный дом или дача", phrase: "в тёплом загородном доме" },
+                        { title: "Просторная светлая кухня, где пахнет теплом", phrase: "на тёплой и гостеприимной кухне" }
+                    ],
+                    // ОДИН + ПОМЕЩЕНИЕ
+                    "alone_indoor": [
+                        { title: "Моя личная комната или кабинет, где всё под рукой", phrase: "в своей личной комфортной комнате" },
+                        { title: "Уютная мансарда или зал с панорамным окном", phrase: "в комнате с огромным панорамным окном" },
+                        { title: "Большой пустой зал или творческая мастерская", phrase: "в просторной свободной мастерской" },
+                        { title: "Защищённый уголок с мягким креслом и пледом", phrase: "в защищённом уютном уголке с мягким креслом" }
+                    ],
+
+                    // ПРИРОДА (универсальные ландшафты для любого окружения)
+                    "nature_any": [
+                        { title: "В горах или на высоких холмах", sub: "Простор, высота, скалы и бескрайнее небо", phrase: "среди величественных гор и холмов" },
+                        { title: "У воды: на берегу моря, океана или озера", sub: "Пляж, шум волн или зеркальная водная гладь", phrase: "на берегу прекрасного водоёма" },
+                        { title: "В лесу, роще или цветущей саванне", sub: "Поляна среди живых деревьев, трав и зелени", phrase: "в окружении живого леса и природы" },
+                        { title: "В бескрайней степи, поле или пустыне", sub: "Открытый горизонт на все четыре стороны", phrase: "посреди бескрайнего открытого простора" }
+                    ]
+                }
+            },
+
+            // Вопрос 4: Вектор Действия силы
+            q4_action_type: {
+                badge: "Этап 2 из 3 • Действие силы",
+                question: "Находясь в этом месте, что вам естественнее всего сейчас делать? В чём проявляется ваша внутренняя жизнь?",
+                options: [
+                    {
+                        id: "think",
+                        title: "Думать или выражать свои мысли",
+                        sub: "Про себя или вслух: размышления, образы, воспоминания или планы"
+                    },
+                    {
+                        id: "feel",
+                        title: "Чувствовать и проживать эмоцию",
+                        sub: "Позволить себе ярко и без остатка ощутить текущее чувство"
+                    },
+                    {
+                        id: "act",
+                        title: "Действовать физически",
+                        sub: "Ощущать своё тело, двигаться, взаимодействовать с пространством или прилагать усилия"
+                    }
+                ]
+            },
+
+            // Вопрос 5: Детализация действия (ветки зависят от Вопроса 4 и типа пространства из Вопроса 2)
+            q5_action_details: {
+                badge: "Этап 2 из 3 • Действие силы",
+                branches: {
+                    // МЫСЛИ (универсально: про себя или вслух)
+                    "think": {
+                        question: "На что именно сейчас направлены ваши мысли или слова?",
+                        options: [
+                            { title: "О прошлом", sub: "Вспоминаю важные моменты, осмысляю или обсуждаю пройденный путь", phrase: "осмысляете важные моменты прошлого или делитесь воспоминаниями" },
+                            { title: "О настоящем", sub: "Наблюдаю за происходящим здесь и сейчас или говорю о текущем моменте", phrase: "ясным умом осознаёте настоящий момент и выражаете свои мысли здесь и сейчас" },
+                            { title: "О будущем", sub: "Мечтаю, строю планы, продумываю или озвучиваю грядущие идеи", phrase: "свободно размышляете о будущем, выражаете идеи и строите смелые планы" }
+                        ]
+                    },
+                    // ЭМОЦИИ
+                    "feel": {
+                        question: "Какую эмоцию вы сейчас ощущаете или позволяете себе открыто прожить?",
+                        options: [
+                            { title: "Радость или вдохновение", sub: "Светлый подъём, восторг, благодарность или живой интерес", phrase: "наполнены чистой эмоцией радости и светлого вдохновения" },
+                            { title: "Грусть или спокойную отстранённость", sub: "Светлая печаль, тихая меланхолия или полная пауза (апатия)", phrase: "позволяете себе спокойно прожить тихую грусть и отстранённость" },
+                            { title: "Злость или острое раздражение", sub: "Горячая энергия гнева, несогласия и внутренней ярости", phrase: "открыто ощущаете горячую, мощную энергию своей злости" },
+                            { title: "Страх или тревожное волнение", sub: "Острое чувство настороженности, трепета или переживания", phrase: "честно и без сопротивления проживаете своё волнение и страх" }
+                        ]
+                    },
+                    // ФИЗИЧЕСКОЕ ДЕЙСТВИЕ НА ОТКРЫТОМ ПРОСТРАНСТВЕ (Город или Природа)
+                    "act": {
+                        question: "Какое физическое действие и усилие вы совершаете на этом просторе?",
+                        options: [
+                            { title: "Лёгкое, плавное движение", sub: "Неспешно иду, прогуливаюсь, дышу полной грудью, плавно двигаюсь", phrase: "неспешно идёте и совершаете лёгкие, свободные движения телом" },
+                            { title: "Активное движение в динамике", sub: "Быстро бегу, танцую, плыву или лечу вперёд — приятное, бодрое усилие", phrase: "находитесь в энергичном движении — бежите, танцуете или двигаетесь на полной скорости" },
+                            { title: "Управление предметами и созидание", sub: "Передвигаю вещи, создаю, строю или меняю пространство вокруг себя", phrase: "уверенно действуете руками, перемещая предметы и преображая пространство" },
+                            { title: "Мощное, предельное физическое усилие", sub: "Преодолеваю преграду, сдвигаю нечто тяжёлое, вкладываю всю мощь тела", phrase: "прилагаете колоссальное физическое усилие, вкладывая всю мощь своего тела" }
+                        ]
+                    },
+                    // ФИЗИЧЕСКОЕ ДЕЙСТВИЕ В ПОМЕЩЕНИИ (Комната, дом, кафе, зал)
+                    "act_indoor": {
+                        question: "Какое физическое действие и усилие вы совершаете внутри этого пространства?",
+                        options: [
+                            { title: "Лёгкое, расслабленное движение", sub: "Потягиваюсь, меняю позу, неспешно прохаживаюсь, дышу полной грудью", phrase: "совершаете лёгкие, плавные и естественные движения телом" },
+                            { title: "Активное, ритмичное движение", sub: "Танцую, активно разминаюсь, двигаюсь в бодром ритме — среднее усилие", phrase: "активно и свободно двигаетесь, ощущая бодрый ритм и тонус в теле" },
+                            { title: "Взаимодействие с предметами и созидание", sub: "Переставляю вещи, создаю что-то руками, мастерю или преображаю обстановку", phrase: "уверенно действуете руками, управляя предметами и обустраивая пространство вокруг" },
+                            { title: "Мощное, концентрированное усилие", sub: "Сдвигаю нечто тяжёлое, сжимаю или толкаю со всей силы, вкладывая всю мощь", phrase: "прилагаете мощное физическое усилие, вкладывая в действие всю силу своего тела" }
+                        ]
+                    }
+                }
+            },
+
+            // Вопрос 6: Выбор Дара
+            q6_gift: {
+                badge: "Этап 3 из 3 • Дар силы",
+                question: "Представьте, что в этом месте и действии вы наделены особым Даром. Какая способность резонирует с вами сильнее всего прямо сейчас?",
+                options: [
+                    {
+                        id: "invulnerability",
+                        title: "Абсолютная Неуязвимость",
+                        sub: "Вы в полной безопасности. Ничто и никто не может причинить вам вред, задеть или повлиять на вас против вашей воли.",
+                        phrase: "Абсолютной Неуязвимостью — вы в полной безопасности, и ничто в мире не способно причинить вам вред или нарушить ваш покой"
+                    },
+                    {
+                        id: "power",
+                        title: "Безграничная Власть и Могущество",
+                        sub: "Вы полностью управляете ситуацией. Вы можете принимать любые решения и влиять на окружение и обстоятельства.",
+                        phrase: "Безграничным Могуществом — вы сами принимаете любые решения, и всё вокруг подчиняется вашей воле и слову"
+                    },
+                    {
+                        id: "recognition",
+                        title: "Безусловное Признание и Любовь",
+                        sub: "Окружающий мир и люди испытывают к вам глубокую симпатию, восхищение и преданность. Вас ценят и принимают.",
+                        phrase: "Безусловным Признанием и Любовью — мир и люди испытывают к вам глубокую симпатию, восхищение и преданность"
+                    }
+                ]
+            },
+
+            // Вопрос 7: Обратная связь в финале
+            // Вопрос 7: Обратная связь в финале
+            q7_feedback: {
+                question: "Какой эффект вы ощутили в своём случае?",
+                options: [
+                    {
+                        title: "Мощный прилив сил, подъём или глубокое спокойствие!",
+                        response: "Отличный результат! Вы очень точно попали в резонанс со своим внутренним состоянием. Запомните этот собранный образ — вы можете мысленно возвращаться в него в любой момент, когда вам понадобится энергия, сосредоточенность или опора.",
+                        btnText: "Пройти ещё раз"
+                    },
+                    {
+                        title: "Есть лёгкий приятный эффект, но хочется сильнее",
+                        response: "Вы на верном пути! Часто с первой попытки мы выбираем варианты «от ума» — как кажется логичным, а не то, чего на самом деле просит состояние в эту секунду. Попробуйте пройти тест ещё раз, подбирая более точные ответы — отклик может стать в разы ярче!",
+                        btnText: "Подобрать точнее"
+                    },
+                    {
+                        title: "Пока ничего не изменилось",
+                        response: "Так бывает, когда выбранная комбинация не совпала с вашим глубинным состоянием прямо сейчас (например, вы выбрали «радость» или «людное место», хотя внутри накопилась усталость или злость, которую важно признать). Пройдите тест ещё раз и попробуйте выбрать другие, даже самые неожиданные для себя варианты!",
+                        btnText: "Попробовать другую комбинацию"
+                    }
+                ]
+            }
+        };
+    </script>
+
+
+    <!-- ==========================================
+         РАЗДЕЛ 4: ЛОГИКА И ДВИЖОК ПРИЛОЖЕНИЯ (JS)
+         Управляет переходами, хранит ответы и собирает текст
+         ========================================== -->
+    <script>
+        // Текущий шаг и хранилище выборов пользователя
+        let currentStep = 0;
+        const userState = {
+            crowd: null,         // Объект выбранного ответа Q1
+            space: null,         // Объект выбранного ответа Q2
+            placeDetail: null,   // Объект выбранного ответа Q3
+            actionType: null,    // Объект выбранного ответа Q4
+            actionDetail: null,  // Объект выбранного ответа Q5
+            gift: null           // Объект выбранного ответа Q6
+        };
+
+        // Всего шагов (для расчёта прогресс-бара)
+        const TOTAL_STEPS = 9;
+
+        const screenEl = document.getElementById('app-screen');
+        const progressWrap = document.getElementById('progress-wrap');
+        const progressBar = document.getElementById('progress-bar');
+        const navFooter = document.getElementById('nav-footer');
+
+        // Инициализация при загрузке страницы
+        window.addEventListener('DOMContentLoaded', () => {
+            renderStep(0);
+        });
+
+        // Главная функция отрисовки шагов
+        function renderStep(stepIndex) {
+            currentStep = stepIndex;
+            
+            // Перезапуск CSS-анимации плавного появления
+            screenEl.classList.remove('screen-content');
+            void screenEl.offsetWidth;
+            screenEl.classList.add('screen-content');
+
+            // Прокрутка наверх (актуально для мобильных)
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Управление прогресс-баром и кнопкой "Назад"
+            if (stepIndex === 0) {
+                progressWrap.style.display = 'none';
+                navFooter.style.display = 'none';
+            } else {
+                progressWrap.style.display = 'block';
+                const percent = Math.min(100, Math.round((stepIndex / TOTAL_STEPS) * 100));
+                progressBar.style.width = percent + '%';
+                navFooter.style.display = stepIndex < 9 ? 'flex' : 'none';
+            }
+
+            // Маршрутизатор шагов
+            switch (stepIndex) {
+                case 0: renderIntro(); break;
+                case 1: renderQ1(); break;
+                case 2: renderQ2(); break;
+                case 3: renderQ3(); break;
+                case 4: renderConfirmPlace(); break;
+                case 5: renderQ4(); break;
+                case 6: renderQ5(); break;
+                case 7: renderConfirmAction(); break;
+                case 8: renderQ6(); break;
+                case 9: renderFinalSynthesis(); break;
+            }
+        }
+
+        // --- ШАГ 0: Вступление ---
+        function renderIntro() {
+            const d = TEST_DATA.intro;
+            screenEl.innerHTML = `
+                <span class="step-badge">${d.badge}</span>
+                <h1>${d.title}</h1>
+                <p class="description">${d.description}</p>
+                <button class="action-btn" onclick="renderStep(1)">${d.buttonText}</button>
+            `;
+        }
+
+        // --- ШАГ 1: Вопрос 1 (Окружение) ---
+        function renderQ1() {
+            const d = TEST_DATA.q1_crowd;
+            renderQuestionScreen(d.badge, d.question, d.options, (selected) => {
+                userState.crowd = selected;
+                renderStep(2);
+            });
+        }
+
+        // --- ШАГ 2: Вопрос 2 (Пространство - зависит от Q1) ---
+        function renderQ2() {
+            const d = TEST_DATA.q2_space;
+            const options = d.branches[userState.crowd.id];
+            renderQuestionScreen(d.badge, d.question, options, (selected) => {
+                userState.space = selected;
+                renderStep(3);
+            });
+        }
+
+        // --- ШАГ 3: Вопрос 3 (Детализация места) ---
+        function renderQ3() {
+            const d = TEST_DATA.q3_details;
+            let branchKey = `${userState.crowd.id}_${userState.space.id}`;
+            if (userState.space.id === 'nature') {
+                branchKey = 'nature_any';
+            }
+            const options = d.branches[branchKey];
+
+            renderQuestionScreen(d.badge, d.question, options, (selected) => {
+                userState.placeDetail = selected;
+                renderStep(4);
+            });
+        }
+
+        // --- ШАГ 4: Подтверждение 1 (Фиксация Места силы) ---
+        function renderConfirmPlace() {
+            const placeText = `Вы находитесь <span class="synthesis-highlight">${userState.placeDetail.phrase}</span>, <span class="synthesis-highlight">${userState.crowd.phrase}</span>.`;
+            
+            screenEl.innerHTML = `
+                <span class="step-badge">Фиксация • Место силы</span>
+                <h2>Ваше пространство определено</h2>
+                <div class="synthesis-box">
+                    <p class="synthesis-text">${placeText}</p>
+                </div>
+                <p class="description">На секунду представьте эту обстановку вокруг себя. Ощутите её атмосферу и комфорт. Зафиксируйте этот образ.</p>
+                <button class="action-btn" onclick="renderStep(5)">Перейти к Действию силы →</button>
+            `;
+        }
+
+        // --- ШАГ 5: Вопрос 4 (Вектор действия) ---
+        function renderQ4() {
+            const d = TEST_DATA.q4_action_type;
+            renderQuestionScreen(d.badge, d.question, d.options, (selected) => {
+                userState.actionType = selected;
+                renderStep(6);
+            });
+        }
+
+        // --- ШАГ 6: Вопрос 5 (Детализация действия) ---
+        function renderQ5() {
+            const d = TEST_DATA.q5_action_details;
+            // Проверяем, есть ли специальная ветка под тип пространства (например, act_indoor), иначе берем общую (act, think, feel)
+            const specificKey = `${userState.actionType.id}_${userState.space.id}`;
+            const branch = d.branches[specificKey] || d.branches[userState.actionType.id];
+
+            renderQuestionScreen(d.badge, branch.question, branch.options, (selected) => {
+                userState.actionDetail = selected;
+                renderStep(7);
+            });
+        }
+
+        // --- ШАГ 7: Подтверждение 2 (Фиксация Действия силы) ---
+        function renderConfirmAction() {
+            const actionText = `Находясь <span class="synthesis-highlight">${userState.placeDetail.phrase}</span>, вы <span class="synthesis-highlight">${userState.actionDetail.phrase}</span>.`;
+
+            screenEl.innerHTML = `
+                <span class="step-badge">Фиксация • Действие силы</span>
+                <h2>Ваше действие силы найдено</h2>
+                <div class="synthesis-box">
+                    <p class="synthesis-text">${actionText}</p>
+                </div>
+                <p class="description">Почувствуйте, как естественно это состояние или действие вписывается в выбранное вами место. Остался последний, ключевой элемент.</p>
+                <button class="action-btn" onclick="renderStep(8)">Выбрать свой Дар →</button>
+            `;
+        }
+
+        // --- ШАГ 8: Вопрос 6 (Дар силы) ---
+        function renderQ6() {
+            const d = TEST_DATA.q6_gift;
+            renderQuestionScreen(d.badge, d.question, d.options, (selected) => {
+                userState.gift = selected;
+                renderStep(9);
+            });
+        }
+
+        // --- ШАГ 9: Финальный синтез и обратная связь ---
+        function renderFinalSynthesis() {
+            const fb = TEST_DATA.q7_feedback;
+
+            screenEl.innerHTML = `
+                <span class="step-badge">Формула собрана • Кульминация</span>
+                <h2>Ощутите свою Силу</h2>
+                <p class="description" style="margin-bottom: 16px;">Ярко представьте и прочувствуйте всю картину целиком прямо сейчас:</p>
+                
+                <div class="synthesis-box">
+                    <p class="synthesis-text" style="margin-bottom: 14px;">
+                        • Вы находитесь <span class="synthesis-highlight">${userState.placeDetail.phrase}</span>, <span class="synthesis-highlight">${userState.crowd.phrase}</span>.
+                    </p>
+                    <p class="synthesis-text" style="margin-bottom: 14px;">
+                        • Прямо сейчас вы <span class="synthesis-highlight">${userState.actionDetail.phrase}</span>.
+                    </p>
+                    <p class="synthesis-text">
+                        • И в этот самый момент вы обладаете <span class="synthesis-highlight">${userState.gift.phrase}</span>.
+                    </p>
+                </div>
+
+                <p class="description">Сделайте глубокий вдох. Побудьте внутри этого образа несколько секунд, позволяя ему наполнить вас энергией.</p>
+
+                <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.12); margin: 28px 0;">
+
+                <h2 style="font-size: 1.2rem;">${fb.question}</h2>
+                <div class="options-list" id="feedback-options"></div>
+                <div id="feedback-result"></div>
+            `;
+
+            const fbList = document.getElementById('feedback-options');
+            fb.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="option-title">${opt.title}</span>`;
+                btn.onclick = () => showFeedbackResponse(opt);
+                fbList.appendChild(btn);
+            });
+        }
+
+        // Отображение ответа на обратную связь в финале
+        function showFeedbackResponse(opt) {
+            const resBox = document.getElementById('feedback-result');
+            resBox.innerHTML = `
+                <div class="feedback-response">
+                    <p style="margin-bottom: 18px; color: #f8fafc;">${opt.response}</p>
+                    <button class="action-btn" onclick="restartTest()">${opt.btnText}</button>
+                </div>
+            `;
+            resBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Вспомогательная функция для генерации экрана с вопросом и вариантами
+        function renderQuestionScreen(badgeText, questionText, optionsArray, onSelectCallback) {
+            screenEl.innerHTML = `
+                <span class="step-badge">${badgeText}</span>
+                <h2>${questionText}</h2>
+                <div class="options-list" id="options-container"></div>
+            `;
+
+            const container = document.getElementById('options-container');
+            optionsArray.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `
+                    <span class="option-title">${opt.title}</span>
+                    ${opt.sub ? `<span class="option-sub">${opt.sub}</span>` : ''}
+                `;
+                btn.onclick = () => onSelectCallback(opt);
+                container.appendChild(btn);
+            });
+        }
+
+        // Возврат на предыдущий шаг
+        function goBack() {
+            if (currentStep > 0) {
+                renderStep(currentStep - 1);
+            }
+        }
+
+        // Сброс и перезапуск теста
+        function restartTest() {
+            userState.crowd = null;
+            userState.space = null;
+            userState.placeDetail = null;
+            userState.actionType = null;
+            userState.actionDetail = null;
+            userState.gift = null;
+            renderStep(1); // Сразу переходим к 1-му вопросу, минуя вступление
+        }
+    </script>
+</body>
+</html>
